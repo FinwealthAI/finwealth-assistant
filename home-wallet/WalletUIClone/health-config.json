@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "savingsRateTarget": 50,
+  "emergencyMonths": {
+    "min": 3,
+    "target": 6
+  },
+  "debtServiceLimit": {
+    "warn": 30,
+    "danger": 40
+  },
+  "windowMonths": 6,
+  "goldPriceUrl": "https://finwealth.vn/mobile/api/charts/2435/",
+  "fxUrl": "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx?b=10",
+  "fxFallbackUrl": "https://open.er-api.com/v6/latest/USD",
+  "goldTypes": [
+    "SJC",
+    "Nhẫn 9999",
+    "PNJ",
+    "DOJI",
+    "Vàng khác"
+  ],
+  "investmentSuggestions": {
+    "vàng": "gold",
+    "ngoai te & vang": "forex",
+    "bat đong san": "realEstate",
+    "bất động sản": "realEstate"
+  },
+  "accountGroups": {
+    "realEstate": [
+      "bat đong san",
+      "bất động sản"
+    ],
+    "fixed": [
+      "xe oto",
+      "bảo hiểm"
+    ],
+    "earmarked": [],
+    "provision": [
+      "Dự phòng phải thu khó đòi"
+    ]
+  },
+  "debtCategories": [
+    "Cho vay",
+    "Thu nợ",
+    "Trả nợ",
+    "Đi vay",
+    "Dự phòng nợ phải thu"
+  ],
+  "capitalCategories": [
+    "Góp vốn",
+    "Chuyển nội bộ"
+  ],
+  "giftCategory": "Được cho/tặng",
+  "categoryTypeDefaults": {
+    "_note": "Hạng mục chưa từng có giao dịch trong hồ sơ thì chưa biết là thu hay chi: tên trong income chỉ hiện ở tab Thu tiền (và luôn được đề xuất dù hồ sơ chưa tạo, Firefly tự tạo khi lưu lần đầu), tên trong both hiện ở cả hai, còn lại chỉ hiện ở tab Chi tiền.",
+    "income": ["Lương", "Thưởng", "Được cho/tặng", "Hoàn tiền phí", "Hoàn tiền thẻ", "Lãi tiết kiệm", "Thu nợ", "Claim bảo hiểm"],
+    "both": ["Khác"]
+  },
+  "repayCategories": [
+    "Trả nợ"
+  ],
+  "savingsInterestCategories": [
+    "Lãi tiết kiệm"
+  ],
+  "investmentPnlCategory": "Lãi lỗ đầu tư",
+  "investmentPnlLegacyCategories": [
+    "Tiền lãi",
+    "Thua lỗ đầu tư"
+  ],
+  "categoryGroupDefaults": {
+    "debt": [
+      "Cho vay",
+      "Thu nợ",
+      "Trả nợ",
+      "Đi vay",
+      "Dự phòng nợ phải thu"
+    ],
+    "investment": [
+      "Lãi lỗ đầu tư",
+      "Thua lỗ đầu tư",
+      "Tiền lãi"
+    ],
+    "depreciation": [
+      "Khấu hao"
+    ],
+    "insurance": [
+      "Bảo hiểm"
+    ],
+    "finance": [
+      "Chi phí tài chính"
+    ]
+  },
+  "livingWantDefaults": [
+    "Hưởng thụ",
+    "Du lịch",
+    "Phim ảnh ca nhạc",
+    "Vui chơi giải trí",
+    "Ăn tiệm",
+    "Cafe",
+    "Giao lưu, quan hệ",
+    "Phát triển bản thân",
+    "Đồ công nghệ",
+    "Trang phục",
+    "Quần áo",
+    "Giầy dép",
+    "Phụ kiện khác",
+    "Thể thao"
+  ],
+  "sponsorWallets": {},
+  "insurance": {
+    "reminderDays": [30, 7, 1],
+    "earlyPayDays": 45,
+    "staleMonths": 13,
+    "coverWarnYears": 3,
+    "coverDangerYears": 1,
+    "costGrowth": 0.08,
+    "storageOnlyKinds": ["health"]
+  },
+  "socialInsurance": {
+    "checkedAt": "2026-11-05",
+    "retirementAge": { "male": 62, "female": 60 },
+    "roadmapCompleteBirth": { "male": "1966-04", "female": "1976-01" },
+    "minYears": 15,
+    "pensionStartsNextMonth": true,
+    "maxRate": 0.75,
+    "pensionRate": {
+      "male": { "points": [[15, 0.40], [20, 0.45]], "perYearAfter": 0.02 },
+      "female": { "points": [[15, 0.45]], "perYearAfter": 0.02 }
+    },
+    "rates": {
+      "employee": [
+        { "key": "pension", "label": "BHXH (hưu trí, tử tuất)", "rate": 0.08 },
+        { "key": "health", "label": "BHYT", "rate": 0.015 },
+        { "key": "unemployment", "label": "BHTN", "rate": 0.01 }
+      ],
+      "employer": [
+        { "key": "social", "label": "BHXH (hưu trí, tử tuất, ốm đau, thai sản, TNLĐ-BNN)", "rate": 0.175 },
+        { "key": "health", "label": "BHYT", "rate": 0.03 },
+        { "key": "unemployment", "label": "BHTN", "rate": 0.01 }
+      ]
+    },
+    "luongCoSo": [["2024-07", 2340000], ["2026-07", 2530000]],
+    "capTimes": 20,
+    "adjustFactors": {
+      "2015": 1.35, "2016": 1.33, "2017": 1.28, "2018": 1.23, "2019": 1.20, "2020": 1.16,
+      "2021": 1.14, "2022": 1.11, "2023": 1.07, "2024": 1.03, "2025": 1.00
+    },
+    "adjustNote": "Hệ số trượt giá 2019–2025 theo Công văn 340/BHXH-CSXH (2026); 2015–2018 là số nội suy vì nguồn chỉ nêu khoảng 1,36–1,23. Tháng từ nay về sau coi hệ số 1 (giá hôm nay).",
+    "sources": [
+      "Luật BHXH 41/2024/QH15 (hiệu lực 01/07/2025): Điều 64 điều kiện, Điều 66 tỷ lệ hưởng, Điều 72 mức bình quân tiền lương",
+      "Nghị định 135/2020/NĐ-CP: tuổi nghỉ hưu nam 62, nữ 60 sau lộ trình",
+      "Nghị định 161/2026/NĐ-CP: lương cơ sở 2,53 triệu từ 01/07/2026, trần đóng 20 lần",
+      "Số liệu lấy từ báo và trang pháp luật, chưa đối chiếu văn bản gốc; có dự thảo sửa Luật BHXH 2024 ngày 17/06/2026"
+    ]
+  },
+  "cardFeeCategory": "Chi phí tài chính",
+  "cardFeeCategories": [
+    "Chi phí tài chính"
+  ],
+  "cardRewardCategory": "Hoàn tiền thẻ",
+  "cardReminderDays": 7,
+  "cardPresets": [
+    {
+      "key": "vib-online-plus-2in1",
+      "label": "VIB Online Plus 2in1",
+      "source": "https://www.vib.com.vn/vn/the-tin-dung/vib-online-plus-2in1",
+      "note": "Điều khoản đọc từ trang VIB (biểu phí hiệu lực 19/03/2026, thể lệ điểm thưởng hiệu lực 06/03/2025) và đã kiểm lại bằng sao kê 27/10/2026: tổng điểm tích khớp từng điểm khi online nước ngoài 5%, Shopee và online trong nước 3%, thanh toán qua cổng Payoo/VNPay và chi tiêu khác 0,1%, mã ngành 4900 (tiện ích, ví dụ thuê pin VinFast) 0 điểm, làm tròn từng giao dịch. Điểm hết hạn sau 6 tháng; phí giao dịch ngoại tệ 3,5%; hạn trả 25 ngày sau ngày sao kê. Ngày chốt sao kê, hạn mức, lãi suất và tỷ lệ thanh toán tối thiểu do VIB cấp riêng cho từng khách hàng nên bạn tự nhập (hoặc để skill đối chiếu sao kê điền từ sao kê). Sổ không có mã ngành của đơn vị chấp nhận thẻ nên việc nhận ra “trực tuyến” dựa vào từ khóa trong diễn giải: hãy chỉnh danh sách từ khóa cho đúng chi tiêu của bạn",
+      "meta": {
+        "bank": "VIB",
+        "dueOffset": 25,
+        "lateFee": { "pct": 4, "min": 200000, "max": 2000000 },
+        "annualFee": { "amount": 599000, "waiveSpend": 0 },
+        "reward": {
+          "mode": "points",
+          "unit": 100,
+          "pointValue": 1,
+          "cap": 600000,
+          "rounding": "round",
+          "minSpend": 0,
+          "excluded": ["Cho vay", "Trả nợ", "Đi vay", "Thu nợ", "Dự phòng nợ phải thu"],
+          "excludedMcc": ["4900", "4814"],
+          "excludedKeywords": ["thuê pin", "tiền điện", "tiền nước", "internet", "truyền hình", "nạp tiền điện thoại", "cước điện thoại", "trả góp", "đặt cọc", "thuế", "quảng cáo"],
+          "rules": [
+            { "name": "Trực tuyến nước ngoài (5%)", "categories": [], "keywords": ["openai", "chatgpt", "claude", "anthropic", "deepseek", "phí ai", "netflix", "spotify", "google", "youtube", "apple", "icloud", "amazon", "aws", "github", "canva", "notion", "midjourney", "cursor", "steam", "agoda", "booking"], "rate": 5, "cap": 0 },
+            { "name": "Trực tuyến còn lại (3%)", "categories": [], "keywords": ["shopee", "lazada", "tiki", "tiktok", "grab", "xanh sm", "traveloka", "vexere", "sendo", "online"], "rate": 3, "cap": 0 },
+            { "name": "Chi tiêu khác (0,1%)", "categories": [], "keywords": [], "rate": 0.1, "cap": 0 }
+          ]
+        }
+      }
+    },
+    {
+      "key": "vib-max-card",
+      "label": "VIB Max Card (hạng Starter)",
+      "source": "https://www.vib.com.vn/vn/max-card",
+      "note": "Điều khoản đọc từ trang VIB Max Card (biểu phí hiệu lực 18/03/2026) và kiểm bằng sao kê 30/09/2026: hạn trả 25 ngày sau ngày sao kê (rơi vào Chủ nhật thì dời sang thứ Hai), phí chậm thanh toán 5% (tối thiểu 200.000, tối đa 2.000.000), phí giao dịch ngoại tệ 4,4% và phí VND ở nước ngoài 1,1% (tối thiểu 10.000), phí thường niên và phí hội viên bằng 0 ở hạng Starter. Điểm: sao kê cho 0,1% (1 điểm cho 1.000 đ, làm tròn từng giao dịch) với chi tiêu mã ngành 4816; trang VIB nêu hạng Starter được 0,5% cho 5 danh mục (mua sắm, du lịch, ẩm thực, giải trí, giao dịch trực tuyến), tối đa 500.000/tháng và 6.000.000/năm, nhưng sổ không có mã ngành nên mẫu chỉ khai báo mức 0,1%: thêm quy tắc từ khóa nếu bạn muốn ước tính 0,5%. Điểm hết hạn sau 6 tháng. Thanh toán tối thiểu trên sao kê là 50.000 đ (mức sàn). Hạn mức do VIB cấp, hai thẻ VIB của bạn cùng hạn mức nên đặt cùng nhóm dùng chung hạn mức",
+      "meta": {
+        "bank": "VIB",
+        "dueOffset": 25,
+        "minPayFloor": 50000,
+        "lateFee": { "pct": 5, "min": 200000, "max": 2000000 },
+        "reward": {
+          "mode": "points",
+          "unit": 1000,
+          "pointValue": 1,
+          "cap": 500000,
+          "rounding": "round",
+          "minSpend": 0,
+          "excluded": ["Cho vay", "Trả nợ", "Đi vay", "Thu nợ", "Dự phòng nợ phải thu"],
+          "rules": [
+            { "name": "Chi tiêu (0,1%)", "categories": [], "keywords": [], "rate": 1, "cap": 0 }
+          ]
+        }
+      }
+    },
+    {
+      "key": "vpb-mastercard-platinum",
+      "label": "VPBank Mastercard Platinum",
+      "source": "https://www.vpbank.com.vn/ca-nhan/the-tin-dung/the-tin-dung-vpbank-platinum-mastercard-loyalty",
+      "note": "Theo người dùng (25/11/2026) và email VPBank gửi chủ thẻ (2018, 2021); trang VPBank không công bố chi tiết. Phí thường niên 699.000 đ thu ngày 25/7. Mỗi 1.000 đ: 12 điểm ở siêu thị, cửa hàng tiện lợi, mua sắm, làm đẹp, ăn uống, vận tải, du lịch; 6 điểm ở chi tiêu khác (gồm cả online). KHÔNG tích điểm: rút tiền mặt, trả góp, xăng dầu, điện/gas/nước, dịch vụ công nghệ thông tin, viễn thông. Email năm 2021: chốt sao kê ngày 10, hạn trả trước 17h ngày 24. Email năm 2018: thưởng thêm 55.000 điểm khi có từ 8 giao dịch trong kỳ (chưa rõ còn áp dụng không, mẫu không tính). Điểm chỉ đổi voucher, chưa biết giá trị quy ra tiền nên giá trị mỗi điểm để 0: khi biết thì nhập ở màn hình thiết lập thẻ. Ngân hàng xét theo mã ngành của đơn vị bán, sổ không có mã ngành nên mẫu ước tính theo hạng mục chi. Hạn mức và lãi suất do VPBank cấp riêng.",
+      "meta": {
+        "bank": "VPBank",
+        "statementDay": 10,
+        "dueDay": 24,
+        "annualFee": { "amount": 699000, "month": 7, "day": 25, "waiveSpend": 0 },
+        "reward": {
+          "mode": "points",
+          "unit": 1000,
+          "pointValue": 0,
+          "cap": 0,
+          "minSpend": 0,
+          "excluded": ["Cho vay", "Trả nợ", "Đi vay", "Thu nợ", "Dự phòng nợ phải thu", "Xăng xe", "Dịch vụ sinh hoạt"],
+          "excludedKeywords": ["xăng", "rút tiền", "trả góp", "tiền điện", "tiền nước", "tiền gas", "internet", "cước điện thoại", "nạp tiền điện thoại"],
+          "excludedMcc": ["5541", "5542", "4900", "4814", "4816", "7372", "6010", "6011"],
+          "rules": [
+            { "name": "5 nhóm ưu đãi (12 điểm)", "categories": ["Ăn tiệm", "Ăn ở nhà", "Đi lại", "Hưởng thụ", "Trang phục", "Đồ công nghệ", "Nhà cửa"], "keywords": [], "rate": 12, "cap": 0 },
+            { "name": "Chi tiêu khác (6 điểm)", "categories": [], "keywords": [], "rate": 6, "cap": 0 }
+          ]
+        }
+      }
+    }
+  ],
+  "sponsorCategory": "Góp quỹ",
+  "sponsorTopUp": false,
+  "debtProvision": {
+    "enabled": true,
+    "since": "2026-10",
+    "level2Months": 6,
+    "level3Months": 12,
+    "rates": {
+      "1": 0,
+      "2": 0,
+      "3": 1,
+      "5": 1
+    },
+    "allowanceAccount": "Dự phòng phải thu khó đòi",
+    "expenseAccount": "Chi phí dự phòng nợ phải thu",
+    "revenueAccount": "Hoàn nhập dự phòng nợ phải thu",
+    "category": "Dự phòng nợ phải thu"
+  }
+}

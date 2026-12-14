@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_filter.html" import filter_box %}
+{% block title %}Người · comm-radar{% endblock %}
+{% block back %}<a class="back" href="/more" aria-label="Quay lại"><svg class="ico"><use href="#i-back"/></svg></a>{% endblock %}
+{% block heading %}Người &amp; bí danh{% endblock %}
+{% block sub %}<div class="sub">{{ groups|length }} người · {{ contacts|length }} tài khoản</div>{% endblock %}
+
+{% block body %}
+{{ filter_box("contact-list", "Tìm tên, kênh, bí danh") }}
+
+{% if n_suggest %}
+<div class="list">
+  <a class="row" href="/contacts/suggest"><svg class="ico"><use href="#i-users"/></svg>
+    <div class="grow">{{ n_suggest }} nhóm có thể là cùng một người<div class="small muted">Xem và gộp lại</div></div>
+    <svg class="ico sm chev"><use href="#i-chev"/></svg></a>
+</div>
+{% endif %}
+
+<p class="small muted">Bấm vào một người để gộp với người khác hoặc đặt bí danh.</p>
+<div class="list" id="contact-list">
+{% for g in groups %}
+  {% set c0 = g.contacts[0] %}
+  <a class="row person-row" href="/contacts/{{ c0.id }}" data-filter-item data-filter-text="{{ g.name }} {% for c in g.contacts %}{{ c.display_name or '' }} {{ c.sender_id }} {{ c.platform|platform }} {{ c.role_note or '' }} {% endfor %}{{ g.aliases|map(attribute='alias')|join(' ') }}{% if g.is_vip %} vip{% endif %}">
+    <span class="avatar{% if g.platforms|length == 1 %} p-{{ g.platforms[0] }}{% endif %}">{{ g.title[:1]|upper }}</span>
+    <div class="grow"><span class="name">{{ g.title }}{% if g.is_vip %} <span class="star">★</span>{% endif %}</span>
+      <div class="small muted">{{ g.platforms|map('platform')|join(' · ') }}{% if g.contacts|length > 1 %} · {{ g.contacts|length }} tài khoản{% endif %}</div></div>
+    {% if g.aliases|length == 1 %}<span class="pill accent">{{ g.aliases[0].alias }}</span>
+    {% elif g.aliases|length > 1 %}<span class="pill warn">Lệch bí danh</span>{% endif %}
+    <svg class="ico sm chev"><use href="#i-chev"/></svg>
+  </a>
+{% else %}
+  <div class="empty">Chưa có ai.</div>
+{% endfor %}
+</div>
+
+<div class="list">
+  <a class="row" href="/aliases"><svg class="ico"><use href="#i-tag"/></svg>
+    <div class="grow">Bảng bí danh đầy đủ<div class="small muted">Tên chưa có bí danh · người ngoài danh bạ · nhập nhiều mục</div></div>
+    <svg class="ico sm chev"><use href="#i-chev"/></svg></a>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "_note": "Luật chọn hạng mục theo diễn giải, DÙNG CHUNG cho app (gợi ý khi nhập tay, rà soát hằng tháng, cố vấn/MCP). Diễn giải được chuẩn hóa trước khi so: chữ thường, bỏ dấu, đ→d, dấu câu thành khoảng trắng (vd. 'Đám cưới Huy' → 'dam cuoi huy'). Luật xét THEO THỨ TỰ, luật đầu tiên khớp thắng. pattern là regex dùng được cả trong JavaScript lẫn Python (chỉ dùng \\b, nhóm, lookahead/lookbehind độ dài cố định). notExpense: khoản này không phải chi tiêu (ghi bằng chuyển khoản hoặc hạng mục nợ). weak: luật chung chung (vd. chữ \"ăn\", \"chợ\" trùng nghĩa \"cho\"), chỉ dùng để gợi ý khi nhập, không dùng để báo \"Cần xem lại\". hint: câu nhắc ngắn khi người dùng chọn hạng mục khác gợi ý.",
+  "rules": [
+    {"id": "tra-the", "category": "Trả nợ", "pattern": "\\b(thanh toan (the )?tin dung|(?<!kiem )tra (no )?the( tin dung)?)\\b", "notExpense": true, "example": "Thanh toán thẻ tín dụng VIB", "hint": "Trả thẻ tín dụng không phải chi tiêu: ghi là Chuyển khoản từ ngân hàng sang thẻ; không có tài khoản thẻ thì ghi Trả nợ."},
+    {"id": "ky-niem-cuoi", "category": "Tình yêu", "pattern": "\\b(k[iy] niem (ngay )?cuoi)\\b", "example": "Kỉ niệm ngày cưới", "hint": "Kỉ niệm ngày cưới của hai vợ chồng thường để ở Tình yêu."},
+    {"id": "tu-thien", "category": "Từ thiện", "pattern": "\\b(tu thien|pay it forward|ve so|cung duong|viec tot)\\b", "example": "Cúng dường chùa, mua vé số giúp người bán", "hint": "Từ thiện, cúng dường, vé số, việc tốt để ở Từ thiện."},
+    {"id": "phung-duong", "category": "Phụng dưỡng ba mẹ", "pattern": "\\b(ba me|bo me|ba me vo|ba vo|me vo|cho ba|cho me)\\b", "example": "Gửi tiền cho ba mẹ, quà Tết ông bà", "hint": "Tiền, quà, hóa đơn cho ba mẹ hai bên để ở Phụng dưỡng ba mẹ."},
+    {"id": "bao-hiem", "category": "Bảo hiểm", "pattern": "\\b(bao hiem|bhyt|bh (nhan tho|suc khoe|xe|oto|o to)|aia|manulife|prudential|hanwh?a|pjico|pticare)\\b", "example": "Phí bảo hiểm nhân thọ, sức khỏe, xe", "hint": "Phí bảo hiểm để ở Bảo hiểm (nhân thọ, sức khỏe, xe); gửi ba mẹ tự mua thì để ở Phụng dưỡng ba mẹ."},
+    {"id": "con-y-te", "category": "Con cái", "pattern": "\\b((?:em |cho |cua )be\\b.*\\b(kham|vac ?xin|thuoc|chich ngua|tiem ngua|tiem)|(kham|vac ?xin|thuoc|chich ngua|tiem ngua|tiem)\\b.*\\b(?:em |cho |cua )be)\\b", "example": "Tiêm vắc xin cho bé", "hint": "Khám, tiêm, thuốc cho con để ở Con cái (không phải Sức khỏe)."},
+    {"id": "cong-nghe", "category": "Đồ công nghệ", "pattern": "\\b(iphone|ip ?1\\d\\w*|macbook|laptop|ipad|pc|man hinh|tai nghe|airpods?|chuot|ban phim|mua dien thoai)\\b", "example": "Mua iPhone 17 Pro, tai nghe, màn hình", "hint": "Điện thoại, laptop, màn hình, tai nghe để ở Đồ công nghệ."},
+    {"id": "con-cai", "category": "Con cái", "pattern": "\\b((?:em |cho |cua )be|sua em be|bim|hoc phi|do choi|sach vo)\\b", "example": "Sữa, bỉm, học phí của bé", "hint": "Chi cho con để ở Con cái."},
+    {"id": "tho-cung", "category": "Nhà cửa", "subcategory": "Thờ cúng", "pattern": "(^cung\\b|\\b(tho cung|cung ram|cung mung|cung gio|do cung|vang ma|nhang|huong den)\\b)", "example": "Cúng rằm, mùng một, giỗ nhà mình, đồ cúng", "hint": "Thờ cúng là việc của nhà mình: để ở Nhà cửa › Thờ cúng (không phải Lễ nghĩa)."},
+    {"id": "dai-ca-nha", "category": "Lễ nghĩa", "subcategory": "Big Family", "pattern": "\\b(dai ca nha|dai dai gia dinh)\\b", "example": "Đãi cả nhà ngày giỗ", "hint": "Mời đãi đại gia đình để ở Lễ nghĩa › Big Family."},
+    {"id": "ca-nha-an-ngoai", "category": "Ăn tiệm", "pattern": "\\b(ca nha an|an\\b.*\\bca nha|an\\b.*\\bcung gia dinh)\\b", "example": "Cả nhà ăn dimsum, ăn chay cả nhà", "hint": "Cả nhà đi ăn ngoài để ở Ăn tiệm (chỉ đãi đại gia đình mới vào Lễ nghĩa)."},
+    {"id": "cuoi-nha-minh", "category": "Tình yêu", "subcategory": "Đám cưới", "pattern": "\\b(nap tai|nhan cuoi|nhan dinh hon|thiep cuoi|hinh cuoi|anh cuoi|xe hoa|phong tan hon|le gia tien|ruoc dau|le vu quy)\\b", "example": "Nhẫn cưới, nạp tài, in thiệp cưới, xe hoa", "hint": "Chi phí đám cưới của chính hai vợ chồng để ở Tình yêu › Đám cưới (không phải Lễ nghĩa)."},
+    {"id": "dam-cuoi", "category": "Lễ nghĩa", "subcategory": "Weddings", "pattern": "\\b(?:dam cuoi|dam hoi|an hoi|cuoi(?! (?:nam|tuan|thang|ky|cung|ngay|gio|doi|nhom|tet|ca)\\b))\\b", "example": "Đám cưới bạn Huy, đám hỏi", "hint": "Đi đám cưới, đám hỏi để ở Lễ nghĩa › Weddings."},
+    {"id": "tham-hoi", "category": "Lễ nghĩa", "subcategory": "Thăm hỏi", "pattern": "\\b(dam tang|dam ma|ma chay|phung dieu|phung|vieng|vong hoa|dam gio|di gio|tham om|tham benh|tham hoi)\\b", "example": "Phúng điếu, viếng đám tang, đi giỗ, thăm ốm", "hint": "Đi tang, viếng, phúng điếu, giỗ nhà người khác, thăm ốm để ở Lễ nghĩa › Thăm hỏi."},
+    {"id": "bieu-tang", "category": "Lễ nghĩa", "subcategory": "Biếu tặng", "pattern": "\\b(thoi noi|day thang|tan gia|mung tho)\\b", "example": "Mừng thôi nôi, đầy tháng, tân gia, mừng thọ", "hint": "Đi thôi nôi, đầy tháng, tân gia, mừng thọ nhà người khác để ở Lễ nghĩa › Biếu tặng."},
+    {"id": "le-nghia", "weak": true, "category": "Lễ nghĩa", "pattern": "\\b(sinh nhat|qua|tang|bieu)\\b", "example": "Quà sinh nhật, biếu tặng", "hint": "Hiếu hỉ, biếu tặng người khác để ở Lễ nghĩa."},
+    {"id": "phat-trien-ban-than", "category": "Phát triển bản thân", "pattern": "\\b(dong nghiep|nhan vien|claude|chatgpt|openai|ai|hoc|khoa hoc|giao luu|quan he|sach|nhau|ban be|voi ban)\\b", "example": "Khóa học, sách, chi phí AI, nhậu với bạn bè", "hint": "Học hành, sách, AI, giao lưu bạn bè để ở Phát triển bản thân."},
+    {"id": "suc-khoe", "category": "Sức khỏe", "pattern": "\\b(thuoc|kham|vac ?xin|benh|nha khoa|cau long|the thao|gym|bao cao su)\\b", "example": "Khám bệnh, thuốc, cầu lông", "hint": "Khám chữa bệnh, thuốc, thể thao để ở Sức khỏe."},
+    {"id": "di-lai", "category": "Đi lại", "pattern": "\\b(xang|grab|taxi|gui xe|giu xe|cau duong|duong bo|sua xe|xe may|oto|o to|vinfast|ac quy|metro|dang kiem)\\b", "example": "Xăng, gửi xe, Grab, đi metro, đăng kiểm", "hint": "Xăng, gửi xe, taxi, metro, đăng kiểm để ở Đi lại."},
+    {"id": "dich-vu", "category": "Dịch vụ sinh hoạt", "pattern": "\\b(dien thoai|nap tien dien thoai|internet|wifi|apple service|5g|tien dien|tien nuoc|truyen hinh|phi quan l[iy]|chung cu)\\b", "example": "Tiền điện, nước, internet, nạp tiền điện thoại, phí quản lý chung cư", "hint": "Điện, nước, internet, điện thoại, phí quản lý chung cư để ở Dịch vụ sinh hoạt."},
+    {"id": "trang-phuc", "category": "Trang phục", "pattern": "\\b(quan ao|giay dep|my pham|hot toc|cat toc|lam dep)\\b", "example": "Quần áo, giày dép, cắt tóc", "hint": "Quần áo, giày dép, làm đẹp để ở Trang phục."},
+    {"id": "an-tiem-chac", "category": "Ăn tiệm", "pattern": "\\b(cafe|ca phe|lau|dimsum|nha hang|buffet)\\b", "example": "Cafe, lẩu, nhà hàng", "hint": "Ăn uống bên ngoài để ở Ăn tiệm."},
+    {"id": "an-o-nha", "weak": true, "category": "Ăn ở nhà", "pattern": "\\b(cho|sieu thi|trai cay|ca|cua|hai san|thuc an|mua do an)\\b", "example": "Đi chợ, siêu thị, trái cây", "hint": "Đi chợ, siêu thị để ở Ăn ở nhà."},
+    {"id": "an-tiem", "weak": true, "category": "Ăn tiệm", "pattern": "\\b(an|com|lau|dimsum|nha hang|quan|banh|bia|do uong|bun|pho|nuong|buffet|cafe|ca phe)\\b", "example": "Ăn trưa, bún bò, phở", "hint": "Ăn uống bên ngoài để ở Ăn tiệm."},
+    {"id": "nha-cua", "category": "Nhà cửa", "pattern": "\\b(thue nha|sua nha|gia dung|do dac|noi that)\\b", "example": "Thuê nhà, sửa nhà, đồ gia dụng", "hint": "Thuê nhà, sửa nhà, đồ gia dụng để ở Nhà cửa."},
+    {"id": "huong-thu", "category": "Hưởng thụ", "pattern": "\\b(du lich|di choi|khach san|xem phim|coi phim|resort|chup hinh|concert)\\b", "example": "Du lịch, xem phim, vé concert", "hint": "Du lịch, giải trí để ở Hưởng thụ."},
+    {"id": "ngan-hang", "category": "Chi phí tài chính", "pattern": "\\b(lai suat|ngan hang|bank)\\b", "example": "Phí ngân hàng, lãi vay", "hint": "Phí ngân hàng và lãi vay để ở Chi phí tài chính."}
+  ],
+  "subcategoryRules": {
+    "Bảo hiểm": [
+      ["Bảo hiểm xe", "\\b(xe|oto|o to|mic)\\b"],
+      ["Bảo hiểm sức khỏe", "\\b(suc khoe|bhyt|y te|pti|pticare|pjico|tai nan)\\b"],
+      ["Bảo hiểm nhân thọ", "\\b(nhan tho|aia|manulife|prudential|dai ichi|shinhan|hanwh?a|fwd|generali|chubb|an phuc|investa)\\b"]
+    ],
+    "Ăn tiệm": [["Cafe", "\\b(cafe|ca phe)\\b"]],
+    "Ăn ở nhà": [["Đi chợ/siêu thị", "\\b(sieu thi|di cho|hai san|ca|cua|trai cay|thuc an|mua do an|mua do)\\b"]],
+    "Đi lại": [
+      ["Gửi xe", "\\b(gui xe|giu xe)\\b"],
+      ["Sửa chữa, bảo dưỡng xe", "\\b(sua xe|bao duong|thay vo|ac quy|pin xe|bien so|duong bo|dang kiem)\\b"],
+      ["Taxi/thuê xe", "\\b(taxi|grab|thue xe|di lai)\\b"],
+      ["Xăng xe", "\\b(xang|do xang)\\b"]
+    ],
+    "Sức khỏe": [
+      ["Thuốc men", "\\b(thuoc|kem danh rang|ban chai|bao cao su)\\b"],
+      ["Thể thao", "\\b(cau long|the thao|gym)\\b"],
+      ["Khám chữa bệnh", "\\b(kham|benh|vac ?xin|nha khoa|vet thuong)\\b"]
+    ],
+    "Con cái": [
+      ["Học phí", "\\b(hoc phi)\\b"],
+      ["Sách vở", "\\b(sach|vo)\\b"],
+      ["Sữa", "\\b(sua|ta|bim)\\b"]
+    ],
+    "Dịch vụ sinh hoạt": [
+      ["Internet", "\\b(internet|wifi)\\b"],
+      ["Nước", "\\b(tien nuoc|nuoc sinh hoat)\\b"],
+      ["Truyền hình", "\\b(truyen hinh)\\b"],
+      ["Điện thoại cố định", "\\b(dien thoai co dinh)\\b"],
+      ["Điện thoại di động", "\\b(dien thoai|nap tien|5g)\\b"],
+      ["Điện", "\\b(tien dien(?! thoai)|dien sinh hoat)\\b"]
+    ],
+    "Tình yêu": [
+      ["Đám cưới", "\\b(nap tai|nhan cuoi|nhan dinh hon|thiep cuoi|hinh cuoi|anh cuoi|xe hoa|phong tan hon|le gia tien|ruoc dau|le vu quy)\\b"]
+    ],
+    "Lễ nghĩa": [
+      ["Weddings", "\\b(?:dam cuoi|dam hoi|an hoi|cuoi(?! (?:nam|tuan|thang|ky|cung|ngay|gio|doi|nhom|tet|ca)\\b))\\b"],
+      ["Thăm hỏi", "\\b(dam tang|dam ma|ma chay|phung dieu|phung|vieng|vong hoa|dam gio|di gio|tham om|tham benh|tham hoi)\\b"],
+      ["Biếu tặng", "\\b(thoi noi|day thang|tan gia|mung tho|bieu|tang|qua|gui|cho)\\b"],
+      ["Big Family", "\\b(big family|dai ca nha|ca nha|sinh nhat)\\b"]
+    ],
+    "Hưởng thụ": [
+      ["Du lịch", "\\b(du lich|da lat|khach san|resort)\\b"],
+      ["Phim ảnh ca nhạc", "\\b(phim|ca nhac|concert)\\b"],
+      ["Vui chơi giải trí", "\\b(vui choi|giai tri|di choi|chup hinh)\\b"]
+    ],
+    "Nhà cửa": [
+      ["Thờ cúng", "(^cung\\b|\\b(tho cung|cung ram|cung mung|cung gio|do cung|vang ma|nhang|huong den)\\b)"],
+      ["Thuê nhà", "\\b(thue nha)\\b"],
+      ["Mua sắm đồ đạc", "\\b(mua|do dac|gia dung|noi that|tu|ban|ghe)\\b"]
+    ],
+    "Phát triển bản thân": [
+      ["Giao lưu, quan hệ", "\\b(giao luu|quan he|nhan vien|dong nghiep|nhau|ban be|voi ban)\\b"],
+      ["Học hành", "\\b(hoc|khoa hoc|claude|chatgpt|openai|ai)\\b"]
+    ],
+    "Trang phục": [
+      ["Làm đẹp", "\\b(cat toc|hot toc|my pham|lam dep|spa|lam mong|goi dau)\\b"],
+      ["Giầy dép", "\\b(giay|dep)\\b"],
+      ["Phụ kiện khác", "\\b(phu kien|ao mua)\\b"],
+      ["Quần áo", "\\b(quan ao|ao|quan)\\b"]
+    ]
+  },
+  "examples": {
+    "Ăn tiệm": "Ăn ngoài, cafe, cả nhà đi ăn",
+    "Ăn ở nhà": "Đi chợ, siêu thị, trái cây",
+    "Đi lại": "Xăng, gửi xe, Grab, metro, đăng kiểm",
+    "Dịch vụ sinh hoạt": "Điện, nước, internet, nạp điện thoại, phí quản lý chung cư",
+    "Lễ nghĩa": "Đi đám cưới, đám tang, thôi nôi, tân gia người khác; biếu tặng; đãi đại gia đình",
+    "Phụng dưỡng ba mẹ": "Tiền, quà, hóa đơn cho ba mẹ hai bên",
+    "Con cái": "Sữa, bỉm, học phí, khám và tiêm cho con",
+    "Sức khỏe": "Khám bệnh, thuốc, thể thao",
+    "Trang phục": "Quần áo, giày dép, cắt tóc, mỹ phẩm",
+    "Nhà cửa": "Thuê nhà, sửa nhà, đồ gia dụng, thờ cúng",
+    "Hưởng thụ": "Du lịch, xem phim, concert, vui chơi",
+    "Phát triển bản thân": "Học, sách, AI, giao lưu bạn bè",
+    "Đồ công nghệ": "Điện thoại, laptop, màn hình, tai nghe",
+    "Tình yêu": "Hẹn hò, quà, kỉ niệm và đám cưới của hai vợ chồng",
+    "Từ thiện": "Từ thiện, cúng dường, vé số, việc tốt",
+    "Phát triển nhóm": "Chi cho nhóm, đội làm việc",
+    "Mất tiền": "Mất, rơi, bị lừa",
+    "Khác": "Khoản không thuộc hạng mục nào ở trên",
+    "Trả nợ": "Trả khoản vay; trả thẻ tín dụng khi không có tài khoản thẻ",
+    "Chi phí tài chính": "Phí ngân hàng, lãi vay",
+    "Bảo hiểm": "Bảo hiểm nhân thọ, sức khỏe, xe"
+  }
+}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}#{{ task.id }} · comm-radar{% endblock %}
+{% block back %}<a class="back" href="{{ '/review' if task.status == 'candidate' else '/tasks' }}" aria-label="Quay lại"><svg class="ico"><use href="#i-back"/></svg></a>{% endblock %}
+{% block heading %}Việc #{{ task.id }}{% endblock %}
+{% block sub %}<div class="sub">{{ task.status|status|capitalize }}</div>{% endblock %}
+{% block body %}
+<article class="card task u-{{ task.urgency }}">
+  <div class="card-body">
+    <div class="task-head">
+      <span class="pill u-{{ task.urgency }}">{{ task.urgency|urgency }}</span>
+      <span class="pill{{ ' accent' if task.status == 'candidate' }}{{ ' ok' if task.status in ('likely_done', 'done') }}">{{ task.status|status }}</span>
+      <span class="pill">{{ task.domain_tag }}</span>
+      {% if task.feedback %}<span class="pill{{ " ok" if task.feedback in ("accepted", "done_already") else " bad" }}">phản hồi: {{ feedback_label.get(task.feedback, task.feedback) }}</span>{% endif %}
+      {% if task.kind == 'self_commitment' %}<span class="pill">tự hứa</span>{% endif %}
+      {% if task.assignee_uncertain %}<span class="pill warn">chưa chắc giao bạn</span>{% endif %}
+      <span class="pill">{{ "nhờ trợ lý chuẩn bị" if (task.assist or "prepare") == "prepare" else "chỉ ghi lịch" }}</span>
+      <span class="pill{{ ' warn' if task.confidence < 0.6 else ' ok' }}">tin cậy {{ (task.confidence * 100)|round|int }}%</span>
+    </div>
+    <h2 class="task-title">{{ task.title }}</h2>
+    {% if task.exact_quote %}<div class="quote full">“{{ task.exact_quote }}”</div>{% endif %}
+    {% if task.status in ('likely_done', 'done') and task.done_report %}{% include "_done_report.html" %}{% endif %}
+    <div class="meta">
+      <span><svg class="ico sm"><use href="#i-user"/></svg>{{ task.requester_name or '—' }}</span>
+      <span>{{ task.platform|platform }} › {{ task.chat_name }}</span>
+      <span>tạo {{ task.created_at|local }}</span>
+      {% if task.deadline_at %}<span class="due{{ ' over' if task.deadline_at < now_iso }}"><svg class="ico sm"><use href="#i-clock"/></svg>hạn {{ task.deadline_at|local }}</span>{% endif %}
+      {% if task.remind_at %}<span>nhắc {{ task.remind_at|local }}</span>{% endif %}
+    </div>
+  </div>
+</article>
+
+{% if task.status == 'likely_done' %}<p class="banner ok-banner">Hệ thống thấy việc này có vẻ đã xong. Bấm <b>Đúng, xong rồi</b> để đóng, hoặc <b>Chưa xong</b> để mở lại.</p>{% endif %}
+<div class="sticky-actions" data-card>{% set next = '/tasks/' ~ task.id %}{% include "_actions.html" %}</div>
+
+<div class="section-title">Tin nguồn</div>
+<div class="card"><div class="card-body bubbles">
+  {% for m in sources %}
+  <div class="bubble{{ ' me' if m.is_from_me }}">
+    <div class="who"><span>{{ 'Tôi' if m.is_from_me else (m.sender_name or m.sender_id) }}</span><time>{{ m.sent_at|local }}</time></div>
+    {% if m.attachment_type != 'none' %}<span class="pill">{{ m.attachment_type }}{% if m.file_name %}: {{ m.file_name }}{% endif %}</span>{% endif %}
+    {{ m.text }}{% if m.caption %} <i>({{ m.caption }})</i>{% endif %}{% if m.deleted %} <span class="pill bad">đã xoá</span>{% endif %}
+  </div>
+  {% else %}
+  <p class="muted">Tin nguồn đã quá hạn lưu hoặc đã bị xoá.</p>
+  {% endfor %}
+</div></div>
+
+<div class="section-title">Sửa</div>
+<div class="card"><div class="card-body">
+<form method="post" action="/tasks/{{ task.id }}/edit" class="fields">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label class="field"><span>Tiêu đề</span><input name="title" value="{{ task.title }}" maxlength="200" required></label>
+  <div class="fields two">
+    <label class="field"><span>Hạn (giờ VN)</span><input type="datetime-local" name="deadline" value="{{ deadline_value }}"></label>
+    <label class="field"><span>Độ khẩn</span><select name="urgency">{% for u in urgencies %}<option value="{{ u }}" {% if task.urgency == u %}selected{% endif %}>{{ urgency_label[u] }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Mảng</span><select name="domain_tag">{% for d in domains %}<option value="{{ d }}" {% if task.domain_tag == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Trạng thái</span><select name="status">{% for key, label in statuses.items() %}<option value="{{ key }}" {% if task.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  </div>
+  <button class="btn primary block">Lưu thay đổi</button>
+</form>
+</div></div>
+
+{% if events %}
+<div class="section-title">Lịch sử</div>
+<div class="card"><div class="card-body">
+  <ul class="timeline">
+    {% for e in events %}<li{% if e.kind == 'likely_done' %} class="ev-done"{% endif %}><span class="k">{{ e.kind|event_label }}</span>{% set note = e|event_note %}{% if note %} · {{ note }}{% endif %}<div class="small muted">{{ e.at|local }}</div></li>{% endfor %}
+  </ul>
+</div></div>
+{% endif %}
+{% endblock %}

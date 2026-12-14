@@ -1,0 +1,137 @@
+services:
+  app:
+    image: fireflyiii/core:version-6.7.9
+    hostname: app
+    container_name: firefly_iii_core
+    restart: always
+    volumes:
+      - firefly_iii_upload:/var/www/html/storage/upload
+    env_file: .env
+    networks:
+      - firefly_iii
+    ports:
+      # Chỉ máy này truy cập được (không mở ra mạng LAN)
+      - "127.0.0.1:80:8080"
+    depends_on:
+      - db
+  db:
+    image: mariadb:lts
+    hostname: db
+    container_name: firefly_iii_db
+    restart: always
+    env_file: .db.env
+    networks:
+      - firefly_iii
+    volumes:
+      - firefly_iii_db:/var/lib/mysql
+  cron:
+    #
+    # To make this work, set STATIC_CRON_TOKEN in your .env file or as an environment variable
+    # The STATIC_CRON_TOKEN must be *exactly* 32 characters long
+    # Use this URL for inspiration: https://www.random.org/strings/?num=1&len=32&digits=on&upperalpha=on&loweralpha=on&unique=on&format=html&rnd=new
+    #
+    image: alpine
+    restart: always
+    container_name: firefly_iii_cron
+    env_file: .env
+    command: ["sh", "-c", "apk add tzdata && \
+      (ln -s /usr/share/zoneinfo/$$TZ /etc/localtime || true) && \
+      echo \"0 3 * * * wget -qO- http://app:8080/api/v1/cron/$$STATIC_CRON_TOKEN;echo\" \
+      | crontab - && \
+      crond -f -L /dev/stdout"]
+    networks:
+      - firefly_iii
+    depends_on:
+      - app
+  wallet-ui:
+    build:
+      context: ../WalletUIClone
+    container_name: wallet_ui
+    restart: unless-stopped
+    # Chạy bằng user của chủ máy (PUID/PGID trong .env, init-local.sh điền sẵn); trống = root như trước.
+    user: "${PUID:-0}:${PGID:-0}"
+    # Khóa Anthropic cho cố vấn tài chính nằm riêng ở import/anthropic.env (gitignored); thiếu tệp thì cố vấn tắt, các phần khác chạy bình thường.
+    # Cố ý KHÔNG đặt vào .env dùng chung: tệp đó được nạp cho cả container Firefly.
+    env_file:
+      - path: ./import/anthropic.env
+        required: false
+      # Tài khoản SMTP gửi email đặt lại mật khẩu (SMTP_HOST/PORT/USER/PASS/FROM, dùng chung ZeptoMail của Home Wallet); gitignored, quyền 600.
+      # Thiếu tệp thì nút "Quên mật khẩu?" báo chưa cấu hình, phần khác chạy bình thường.
+      - path: ./import/wallet-mail.env
+        required: false
+    environment:
+      FIREFLY_URL: http://app:8080
+      FIREFLY_TOKEN_FILE: /run/secrets/firefly_api_token
+      FIREFLY_PROFILES_FILE: /data/profiles.json
+      GOLD_PRICE_CACHE_FILE: /data/gold-price.json
+      FX_RATES_CACHE_FILE: /data/fx-rates.json
+      WALLET_DB_FILE: /data/db/wallet-ui.db
+      ALLOWED_HOSTS: localhost,127.0.0.1,[::1]
+      # Quên mật khẩu: Firefly (.env: MAIL_HOST=wallet-ui, MAIL_PORT=2525) gửi thư đặt lại vào hộp thư nội bộ này — cổng 2525 KHÔNG mở ra ngoài
+      # (không có trong ports). Link trong email trỏ WALLET_PUBLIC_URL (qua Tailscale). FIREFLY_HOST_HEADER = host trong APP_URL của Firefly.
+      # Tên máy, IP Tailscale, địa chỉ công khai của TỪNG NGƯỜI không đặt ở đây: xem docker-compose.override.example.yml.
+      # Cấu hình riêng (health-config.local.json, category-rules.local.json) đặt ở import/config/, đè lên tệp mặc định cùng tên.
+      WALLET_CONFIG_DIR: /data/config
+      MAIL_SINK_PORT: "2525"
+      WALLET_PUBLIC_URL: http://localhost:8081
+      FIREFLY_HOST_HEADER: localhost
+    volumes:
+      - ./import/token.txt:/run/secrets/firefly_api_token:ro
+      - ./import/profiles.json:/data/profiles.json
+      - ./import/gold-price.json:/data/gold-price.json
+      - ./import/fx-rates.json:/data/fx-rates.json
+      - ./import/db:/data/db
+      - ./import/config:/data/config:ro
+    networks:
+      - firefly_iii
+    ports:
+      # Mặc định chỉ máy này. Mở cho thiết bị trong tailnet (Tailscale): thêm IP Tailscale ở docker-compose.override.yml, không mở ra mạng LAN
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      - app
+
+  # Máy chủ MCP cho nền tảng chat (xem WalletUIClone/MCP.md). Không giữ token Firefly: gọi API của wallet-ui bằng phiên riêng của từng kết nối,
+  # nên mọi phân quyền vẫn do wallet-ui quyết. Chung tệp SQLite với wallet-ui để lưu kết nối/token (bảng mcp_*).
+  # Cùng quy tắc mạng với wallet-ui: chỉ máy này + tailnet. Đưa ra internet (claude.ai, ChatGPT) là quyết định riêng: xem MCP.md trước khi mở.
+  wallet-mcp:
+    build:
+      context: ../WalletUIClone
+    container_name: wallet_mcp
+    restart: unless-stopped
+    user: "${PUID:-0}:${PGID:-0}"
+    command: ["node", "mcp-server.js"]
+    environment:
+      PORT: "8090"
+      MCP_BIND: 0.0.0.0
+      WALLET_UI_URL: http://wallet-ui:8080
+      WALLET_DB_FILE: /data/db/wallet-ui.db
+      ALLOWED_HOSTS: localhost,127.0.0.1,[::1]
+      # Chế độ riêng tư 4 lớp cho MCP (strict: thay tên bằng bí danh nếu có, ẩn ngày sinh/email/STK/CCCD/SĐT/số HĐ, giữ nguyên nhóm/quỹ và số liệu tài chính; off: hiện đủ).
+      MCP_PRIVACY_MODE: strict
+      # Bí danh khi gửi ra AI: đặt ở giao diện ví, Cài đặt › Bí danh (kết nối comm-radar, nối hồ sơ với người, bí danh riêng).
+      # Các biến dưới đây là CÁCH CŨ, chỉ dùng khi trang Cài đặt chưa điền.
+      # MCP_MEMBER_ALIASES: "Bích=Chồng,Giang=Vợ"
+      COMM_RADAR_ALIASES_URL: ${COMM_RADAR_ALIASES_URL:-}
+      COMM_RADAR_ALIASES_TOKEN: ${COMM_RADAR_ALIASES_TOKEN:-}
+      # Chỉ khi chủ máy chủ chủ động công bố (vd. Tailscale Funnel): đặt MCP_PUBLIC_URL ở docker-compose.override.yml
+    volumes:
+      - ./import/db:/data/db
+    networks:
+      - firefly_iii
+    ports:
+      - "127.0.0.1:8082:8090"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8090/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      - wallet-ui
+
+volumes:
+   firefly_iii_upload:
+   firefly_iii_db:
+
+networks:
+  firefly_iii:
+    driver: bridge

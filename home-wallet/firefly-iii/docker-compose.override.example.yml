@@ -1,0 +1,24 @@
+# Cấu hình mạng RIÊNG của máy bạn: tên máy, IP Tailscale, địa chỉ công khai.
+# Cách dùng: cp docker-compose.override.example.yml docker-compose.override.yml (tệp này gitignored), thay giá trị mẫu,
+# rồi `docker compose up -d` trong thư mục firefly-iii (Compose tự nạp docker-compose.override.yml).
+# Máy chủ chạy auto-deploy dùng `-f docker-compose.yml -f docker-compose.server.yml`: đặt các giá trị này trong
+# docker-compose.server.yml thay vì tệp override (tệp override không được nạp khi có -f).
+#
+# Không có tệp này: app chỉ mở trên chính máy (http://localhost:8081, MCP http://localhost:8082).
+services:
+  wallet-ui:
+    environment:
+      # Tên/địa chỉ mà trình duyệt dùng để mở app (thêm tên MagicDNS và IP Tailscale của máy).
+      ALLOWED_HOSTS: localhost,127.0.0.1,[::1],100.64.0.1,ten-may,ten-may.ten-tailnet.ts.net
+      # Link trong email đặt lại mật khẩu trỏ về đây.
+      WALLET_PUBLIC_URL: http://ten-may.ten-tailnet.ts.net:8081
+    ports:
+      # Thêm cổng trên IP Tailscale của máy (tailscale ip -4) để điện thoại trong tailnet mở được. Không dùng 0.0.0.0 (mở ra LAN).
+      - "100.64.0.1:8081:8080"
+  wallet-mcp:
+    environment:
+      ALLOWED_HOSTS: localhost,127.0.0.1,[::1],100.64.0.1,ten-may,ten-may.ten-tailnet.ts.net
+      # Chỉ khi bạn chủ động công bố MCP ra internet (vd. Tailscale Funnel), đọc MCP.md trước:
+      # MCP_PUBLIC_URL: https://ten-may.ten-tailnet.ts.net
+    ports:
+      - "100.64.0.1:8082:8090"

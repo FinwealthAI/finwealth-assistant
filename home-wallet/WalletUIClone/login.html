@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#f0f2f5">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Home Wallet">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Đăng nhập - Home Wallet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary:#1a73e8; --primary-dark:#1254c0; --primary-light:#e8f0fe; --bg:#f0f2f5; --surface:#fff; --border:#e5e7eb; --text-h:#111827; --text-p:#374151; --text-muted:#6b7280; --danger:#c62828; --danger-bg:#fdecea; }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; background:var(--bg); color:var(--text-p); font:400 14px/1.5 Inter,system-ui,sans-serif; }
+        .card { width:100%; max-width:380px; padding:28px 26px 24px; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:0 10px 30px rgba(17,24,39,.08); }
+        .brand { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+        .mark { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#059669,#0d9488); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; }
+        h1 { margin:0; font-size:20px; font-weight:800; color:var(--text-h); }
+        .sub { margin:0 0 20px; color:var(--text-muted); font-size:13px; }
+        label { display:block; margin:14px 0 6px; font-size:12px; font-weight:600; color:var(--text-p); }
+        input { width:100%; padding:11px 12px; border:1px solid var(--border); border-radius:10px; font:inherit; color:var(--text-h); background:#fff; }
+        input:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-light); }
+        .error { display:none; margin-top:14px; padding:9px 11px; border-radius:9px; background:var(--danger-bg); color:var(--danger); font-size:13px; }
+        .error.show { display:block; }
+        button { width:100%; margin-top:18px; padding:12px; border:0; border-radius:10px; background:var(--primary); color:#fff; font:600 14px Inter,sans-serif; cursor:pointer; }
+        button:hover { background:var(--primary-dark); }
+        button:disabled { opacity:.65; cursor:wait; }
+        .hint { margin:16px 0 0; text-align:center; color:var(--text-muted); font-size:12px; }
+        .info { display:none; margin-top:14px; padding:9px 11px; border-radius:9px; background:#e7f5ee; color:#11683f; font-size:13px; }
+        .info.show { display:block; }
+        .link { display:inline; width:auto; margin:0; padding:0; border:0; background:none; color:var(--primary); font:600 13px Inter,sans-serif; cursor:pointer; }
+        .link:hover { background:none; color:var(--primary-dark); text-decoration:underline; }
+        .row-end { display:flex; justify-content:flex-end; margin-top:8px; }
+        .back { display:block; margin:14px auto 0; }
+        .field-hint { margin:6px 0 0; color:var(--text-muted); font-size:12px; }
+        /* Nút con mắt trong ô mật khẩu: xem / ẩn mật khẩu đang gõ */
+        .pw { position:relative; }
+        .pw input { padding-right:46px; }
+        .pw .eye { position:absolute; top:50%; right:5px; transform:translateY(-50%); width:36px; height:36px; margin:0; padding:0; display:grid; place-items:center; border-radius:8px; background:none; color:var(--text-muted); }
+        .pw .eye:hover, .pw .eye:focus-visible { background:var(--primary-light); color:var(--primary); outline:none; }
+        .pw .eye svg { width:19px; height:19px; }
+        [hidden] { display:none !important; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="brand"><span class="mark">P</span><h1>Home Wallet</h1></div>
+        <p class="sub">Đăng nhập bằng tài khoản Firefly của bạn.</p>
+        <form id="loginForm">
+            <label for="email">Email</label>
+            <input id="email" name="username" type="email" autocomplete="username" required autofocus>
+            <label for="password">Mật khẩu</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <div class="row-end"><button type="button" class="link" id="showForgot">Quên mật khẩu?</button></div>
+            <div class="error" id="error" role="alert"></div>
+            <button type="submit" id="submit">Đăng nhập</button>
+            <button type="button" class="link back" id="showCode">Đăng nhập bằng mã Authenticator</button>
+            <p class="hint">Phiên đăng nhập giữ 30 ngày trên thiết bị này.</p>
+        </form>
+        <!-- Đăng nhập bằng mã ứng dụng Authenticator (bật trong Cài đặt › Đăng nhập); chỉ qua Tailscale / mạng nội bộ, lần đầu trên mỗi thiết bị phải dùng mật khẩu. -->
+        <form id="codeForm" hidden>
+            <label for="codeEmail">Email</label>
+            <input id="codeEmail" type="email" autocomplete="username" required>
+            <label for="code">Mã 6 số trong ứng dụng Authenticator</label>
+            <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required style="font-size:20px;letter-spacing:6px;text-align:center">
+            <div class="error" id="codeError" role="alert"></div>
+            <button type="submit" id="codeSubmit">Đăng nhập</button>
+            <button type="button" class="link back" id="showPassword">Dùng mật khẩu</button>
+            <p class="hint">Chỉ qua Tailscale hoặc mạng nội bộ, trên thiết bị đã từng đăng nhập bằng mật khẩu. Phiên đăng nhập giữ 30 ngày.</p>
+        </form>
+        <!-- Quên mật khẩu: gửi email chứa link đặt lại (mật khẩu là mật khẩu Firefly; Firefly tự kiểm mã và đổi mật khẩu). -->
+        <form id="forgotForm" hidden>
+            <p class="field-hint">Nhập email tài khoản. App gửi một link đặt mật khẩu mới (dùng được 15 phút).</p>
+            <label for="forgotEmail">Email</label>
+            <input id="forgotEmail" type="email" autocomplete="username" required>
+            <div class="error" id="forgotError" role="alert"></div>
+            <div class="info" id="forgotInfo" role="status"></div>
+            <button type="submit" id="forgotSubmit">Gửi link đặt lại</button>
+            <button type="button" class="link back" data-back>Quay lại đăng nhập</button>
+        </form>
+        <!-- Mở từ link trong email: #reset=<mã>&email=<email> -->
+        <form id="resetForm" hidden>
+            <p class="field-hint">Đặt mật khẩu mới cho <b id="resetEmail"></b>. Đây cũng là mật khẩu đăng nhập Firefly.</p>
+            <input type="email" id="resetUser" autocomplete="username" hidden>
+            <label for="newPassword">Mật khẩu mới</label>
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="16" required>
+            <p class="field-hint">Ít nhất 16 ký tự, không trùng mật khẩu đã từng bị lộ trên mạng.</p>
+            <label for="newPassword2">Nhập lại mật khẩu mới</label>
+            <input id="newPassword2" type="password" autocomplete="new-password" minlength="16" required>
+            <div class="error" id="resetError" role="alert"></div>
+            <div class="info" id="resetInfo" role="status"></div>
+            <button type="submit" id="resetSubmit">Đặt mật khẩu mới</button>
+            <button type="button" class="link back" data-back>Quay lại đăng nhập</button>
+        </form>
+    </main>
+    <script>
+        // App cài lên màn hình chính: sw.js chỉ hiện trang "chưa kết nối" khi không tới được máy chủ, không lưu gì vào máy.
+        // Trình duyệt chỉ cho đăng ký trên HTTPS (địa chỉ ….ts.net qua Tailscale Serve); trên http://IP thì bỏ qua.
+        if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
+        const $ = id => document.getElementById(id);
+        const form = $('loginForm'), errorBox = $('error'), submit = $('submit');
+        const sub = document.querySelector('.sub'), forms = { login: form, forgot: $('forgotForm'), reset: $('resetForm'), code: $('codeForm') };
+        const show = (name, subtitle) => { for (const [key, node] of Object.entries(forms)) node.hidden = key !== name; sub.textContent = subtitle; };
+        const post = async (path, body) => {
+            const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw Object.assign(new Error(data.message || `Lỗi HTTP ${response.status}`), { code: data.code });
+            return data.data || {};
+        };
+        const say = (box, text) => { box.textContent = text; box.classList.toggle('show', Boolean(text)); };
+        $('showForgot').addEventListener('click', () => { $('forgotEmail').value = $('email').value; say($('forgotError'), ''); say($('forgotInfo'), ''); show('forgot', 'Đặt lại mật khẩu'); $('forgotEmail').focus(); });
+        document.querySelectorAll('[data-back]').forEach(button => button.addEventListener('click', () => { history.replaceState(null, '', location.pathname); show('login', 'Đăng nhập bằng tài khoản Firefly của bạn.'); }));
+        $('forgotForm').addEventListener('submit', async event => {
+            event.preventDefault(); say($('forgotError'), ''); say($('forgotInfo'), '');
+            const button = $('forgotSubmit'); button.disabled = true; button.textContent = 'Đang gửi...';
+            try { say($('forgotInfo'), (await post('/api/auth/forgot', { email: $('forgotEmail').value })).message || 'Đã gửi.'); }
+            catch (error) { say($('forgotError'), error.message); }
+            finally { button.disabled = false; button.textContent = 'Gửi link đặt lại'; }
+        });
+        // Đăng nhập bằng mã: nhớ cách đăng nhập lần trước trên thiết bị này (chỉ là tiện lợi; bộ nhớ trình duyệt có thể bị xóa).
+        const remember = mode => { try { localStorage.setItem('loginMode', mode); } catch {} };
+        const showCode = () => { $('codeEmail').value = $('codeEmail').value || $('email').value; say($('codeError'), ''); show('code', 'Đăng nhập bằng mã Authenticator'); ($('codeEmail').value ? $('code') : $('codeEmail')).focus(); };
+        $('showCode').addEventListener('click', () => { remember('code'); showCode(); });
+        $('showPassword').addEventListener('click', () => { remember('password'); $('email').value = $('email').value || $('codeEmail').value; show('login', 'Đăng nhập bằng tài khoản Firefly của bạn.'); $('password').focus(); });
+        $('codeForm').addEventListener('submit', async event => {
+            event.preventDefault(); say($('codeError'), '');
+            const button = $('codeSubmit'); button.disabled = true; button.textContent = 'Đang kiểm tra...';
+            try { await post('/api/auth/login-code', { email: $('codeEmail').value, code: $('code').value }); try { localStorage.setItem('loginEmail', $('codeEmail').value); } catch {} location.reload(); }
+            catch (error) {
+                button.disabled = false; button.textContent = 'Đăng nhập';
+                // Thiết bị chưa từng đăng nhập bằng mật khẩu (lần đầu, hoặc app mới cài trên màn hình chính): chuyển sang ô mật khẩu, giữ email.
+                if (error.code === 'device_untrusted') { $('email').value = $('codeEmail').value; $('code').value = ''; show('login', 'Đăng nhập bằng tài khoản Firefly của bạn.'); say(errorBox, error.message); $('password').focus(); return; }
+                say($('codeError'), error.message); $('code').value = ''; $('code').focus();
+            }
+        });
+        try { const saved = localStorage.getItem('loginEmail'); if (saved) { $('codeEmail').value = saved; $('email').value = $('email').value || saved; } } catch {}
+        let preferCode = false; try { preferCode = localStorage.getItem('loginMode') === 'code'; } catch {}
+        const resetParams = new URLSearchParams(location.hash.slice(1));
+        if (preferCode && !resetParams.get('reset')) showCode();
+        if (resetParams.get('reset')) {
+            $('resetEmail').textContent = resetParams.get('email') || ''; $('resetUser').value = resetParams.get('email') || '';
+            show('reset', 'Đặt mật khẩu mới'); $('newPassword').focus();
+        }
+        $('resetForm').addEventListener('submit', async event => {
+            event.preventDefault(); say($('resetError'), ''); say($('resetInfo'), '');
+            const password = $('newPassword').value;
+            if (password.length < 16) return say($('resetError'), 'Mật khẩu phải có ít nhất 16 ký tự.');
+            if (password !== $('newPassword2').value) return say($('resetError'), 'Hai lần nhập mật khẩu không khớp.');
+            const button = $('resetSubmit'); button.disabled = true; button.textContent = 'Đang đặt lại...';
+            try {
+                const result = await post('/api/auth/reset', { email: resetParams.get('email'), token: resetParams.get('reset'), password });
+                history.replaceState(null, '', location.pathname);
+                if (result.loggedIn) { say($('resetInfo'), 'Đã đặt mật khẩu mới. Đang vào app...'); setTimeout(() => location.replace('/'), 700); return; }
+                say($('resetInfo'), 'Đã đặt mật khẩu mới. Hãy đăng nhập bằng mật khẩu mới.');
+                setTimeout(() => { $('email').value = resetParams.get('email') || ''; show('login', 'Đăng nhập bằng tài khoản Firefly của bạn.'); $('password').focus(); }, 1500);
+            } catch (error) { say($('resetError'), error.message); button.disabled = false; button.textContent = 'Đặt mật khẩu mới'; }
+        });
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            errorBox.classList.remove('show');
+            submit.disabled = true; submit.textContent = 'Đang kiểm tra...';
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value })
+                });
+                const body = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(body.message || `Lỗi HTTP ${response.status}`);
+                // Nhớ email để lần sau ô đăng nhập bằng mã điền sẵn (lần đầu mật khẩu, lần sau mã).
+                try { localStorage.setItem('loginEmail', document.getElementById('email').value); } catch {}
+                location.reload();
+            } catch (error) {
+                errorBox.textContent = error.message;
+                errorBox.classList.add('show');
+                document.getElementById('password').select();
+                submit.disabled = false; submit.textContent = 'Đăng nhập';
+            }
+        });
+        // Nút con mắt: xem / ẩn mật khẩu đang gõ. Chỉ đổi kiểu ô, không đụng giá trị (an toàn với bộ gõ tiếng Việt); giữ con trỏ trong ô để bàn phím
+        // điện thoại không đóng; gửi form thì ẩn lại để trình duyệt vẫn đề nghị lưu mật khẩu.
+        const icon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+        const EYE = icon('<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>');
+        const EYE_OFF = icon('<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>');
+        document.querySelectorAll('input[type="password"]').forEach(input => {
+            const wrap = document.createElement('div'), eye = document.createElement('button');
+            wrap.className = 'pw'; input.before(wrap); wrap.append(input, eye);
+            eye.type = 'button'; eye.className = 'eye';
+            const paint = () => { const shown = input.type === 'text'; eye.innerHTML = shown ? EYE_OFF : EYE; eye.title = shown ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'; eye.setAttribute('aria-label', eye.title); eye.setAttribute('aria-pressed', String(shown)); };
+            let typing = false;
+            eye.addEventListener('pointerdown', event => { typing = document.activeElement === input; event.preventDefault(); });
+            eye.addEventListener('click', () => {
+                input.type = input.type === 'password' ? 'text' : 'password'; paint();
+                if (typing) { input.focus(); const end = input.value.length; try { input.setSelectionRange(end, end); } catch {} }
+            });
+            input.form.addEventListener('submit', () => { input.type = 'password'; paint(); }, true);
+            paint();
+        });
+    </script>
+</body>
+</html>

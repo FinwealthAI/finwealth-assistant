@@ -1,0 +1,4 @@
+node_modules/
+*.log
+# Token Firefly — server ghi vào đây khi chạy ngoài Docker
+profiles.json

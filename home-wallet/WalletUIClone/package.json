@@ -1,0 +1,9 @@
+{
+  "name": "home-wallet-ui",
+  "private": true,
+  "description": "Wallet UI cho Firefly III. Chỉ phụ thuộc SDK chính thức của Anthropic, dùng cho cố vấn tài chính (advisor*.js).",
+  "engines": {"node": ">=22"},
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.6.0"
+  }
+}

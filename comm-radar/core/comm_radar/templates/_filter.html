@@ -1,0 +1,10 @@
+{# Ô lọc danh sách ngay trên trang (không gửi lên máy chủ). target = id của khối chứa các mục có data-filter-item.
+   Mỗi mục lọc theo data-filter-text nếu có, không thì theo chữ hiển thị. Không dấu cũng khớp ("hai ha" khớp "Hải Hà").
+   until_typed: chưa gõ thì chỉ hiện mục có data-filter-keep (danh sách dài, vd chọn người để gộp).
+   Ẩn sẵn: chỉ hiện khi có JS, vì không có JS thì ô không làm gì. #}
+{% macro filter_box(target, placeholder="Tìm tên, kênh", until_typed=False) -%}
+<label class="search filter-box hidden" data-filter-box><svg class="ico sm"><use href="#i-search"/></svg>
+  <input type="search" data-filter="{{ target }}"{% if until_typed %} data-filter-until-typed{% endif %} placeholder="{{ placeholder }}" aria-label="{{ placeholder }}"
+    autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+<p class="small muted hidden" data-filter-empty="{{ target }}">Không tìm thấy mục nào khớp.</p>
+{%- endmacro %}

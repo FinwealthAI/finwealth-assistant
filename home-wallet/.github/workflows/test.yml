@@ -1,0 +1,25 @@
+# Chạy test của wallet-ui mỗi lần push và mở pull request (auto-deploy cũng chạy các test này trong image).
+# Chỉ báo kết quả: muốn chặn merge khi đỏ thì bật branch protection. Bỏ test/e2e-container.js vì cần dựng cả stack Docker.
+name: test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  wallet-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+        working-directory: WalletUIClone
+      - run: node --test test/*.test.js
+        working-directory: WalletUIClone
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: for f in deploy/*.sh firefly-iii/*.sh; do bash -n "$f" || exit 1; done

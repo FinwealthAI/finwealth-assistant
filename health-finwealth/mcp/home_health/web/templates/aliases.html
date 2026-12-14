@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_forms.html" import password_input %}
+{% block title %}Bí danh · {{ APP_NAME }}{% endblock %}
+{% macro option(e, picked) %}<option value="{{ e.key }}" {{ 'selected' if e.key == picked }}>{{ e.alias }}{% if e.names %} · {{ e.names[:3]|join(', ') }}{% endif %}</option>{% endmacro %}
+{% block main %}
+<a class="crumb" href="/khac">{{ icon('back') }} Khác</a>
+<div class="page-h"><h1>Bí danh</h1></div>
+{% if done %}<div class="alert ok">{{ done }}</div>{% endif %}
+{% if error %}<div class="alert warn">{{ error }}</div>{% endif %}
+<p class="small muted">Khi gửi hồ sơ ra AI (Claude, Cursor…), tên thành viên được thay bằng bí danh. comm-radar là chuẩn:
+  chọn cho mỗi người một người bên comm-radar, đổi tên bí danh bên đó thì ở đây đổi theo. Chưa chọn thì dùng tên trùng trong
+  bảng comm-radar, rồi tới bí danh riêng đặt ở đây; không có gì thì gửi tên thật.</p>
+
+{% if mcp_other %}<div class="alert">MCP đang mở kho của @{{ mcp_owner }}: liên kết ở trang này chỉ dùng cho kho của bạn.</div>{% endif %}
+
+{% if is_admin %}
+<details class="card" {{ 'open' if not cfg or error }}>
+  <summary><b>Kết nối comm-radar</b>
+    <span class="small muted">· {% if not cfg %}chưa kết nối{% elif radar and radar.version is not none %}đã nhận bảng, {{ radar.names }} tên{% else %}chưa nhận được bảng{% endif %}</span></summary>
+  {% if radar and radar.state %}<p class="small muted">{{ radar.state }}</p>{% endif %}
+  {% if from_env %}<p class="small muted">Đang dùng địa chỉ trong .env cũ. Lưu ở đây thì trang này được ưu tiên.</p>{% endif %}
+  <form method="post" class="fields" autocomplete="off">
+    <input type="hidden" name="action" value="connection">
+    <div class="wide"><label for="al-url">Địa chỉ bảng bí danh</label>
+      <input id="al-url" name="url" value="{{ conn_info.url }}" placeholder="http://127.0.0.1:8710/internal/aliases" autocomplete="off"></div>
+    <div class="wide"><label for="al-token">Token đọc (ALIASES_READ_TOKEN của comm-radar)</label>
+      <input id="al-token" type="password" name="token" autocomplete="new-password"
+        placeholder="{{ 'đã lưu, kết thúc …' ~ conn_info.token_tail ~ ' — để trống để giữ' if conn_info.has_token else 'dán token' }}"></div>
+    <div class="wide"><button class="btn sm">Lưu kết nối</button></div>
+  </form>
+  {% if cfg %}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    <form method="post"><input type="hidden" name="action" value="check"><button class="btn sm ghost">Hỏi lại comm-radar</button></form>
+    {% if conn_info.url %}<form method="post"><input type="hidden" name="action" value="off"><button class="btn sm ghost">Tắt kết nối</button></form>{% endif %}
+  </div>{% endif %}
+</details>
+{% endif %}
+
+{% if unlinked %}
+<h2>Gợi ý liên kết ({{ unlinked|length }})</h2>
+<div class="card"><ul class="plain">
+  {% for p in unlinked %}{% set e = p.sugg[0] %}<li>
+    <div class="row"><span><b>{{ p.m.name }}</b> có thể là <b>{{ e.alias }}</b>
+      <span class="small muted">({{ e.names[:3]|join(', ') }})</span></span>
+      <span style="display:flex;gap:6px">
+        <form method="post"><input type="hidden" name="action" value="link"><input type="hidden" name="mid" value="{{ p.m.id }}">
+          <input type="hidden" name="key" value="{{ e.key }}"><button class="btn sm">Đúng</button></form>
+        <a class="btn sm ghost" href="#m-{{ p.m.id }}">Chọn khác</a></span></div>
+  </li>{% endfor %}
+</ul></div>
+{% endif %}
+
+<h2>Thành viên</h2>
+{% for p in people %}
+<div class="card" id="m-{{ p.m.id }}">
+  <div class="row"><span><b>{{ p.m.name }}</b>{% if p.m.birth_date %} <span class="small muted">· {{ p.m.birth_date[:4] }}</span>{% endif %}</span>
+    <span>{% if p.alias %}<span class="badge {{ 'ok' if p.source == 'link' else 'info' }}">{{ p.alias }}</span>{% else %}<span class="badge warn">Tên thật</span>{% endif %}</span></div>
+  <p class="small muted">Đang dùng: {{ p.label }}{% if p.lost %} · người đã liên kết không còn bên comm-radar, chọn lại{% endif %}</p>
+  {% if entries %}
+  <form method="post" class="fields">
+    <input type="hidden" name="action" value="link"><input type="hidden" name="mid" value="{{ p.m.id }}">
+    <div class="wide"><label for="k-{{ p.m.id }}">Người bên comm-radar</label>
+      <select id="k-{{ p.m.id }}" name="key">
+        <option value="">— chưa liên kết —</option>
+        {% if p.sugg %}<optgroup label="Gợi ý theo tên">{% for e in p.sugg %}{{ option(e, p.key) }}{% endfor %}</optgroup>{% endif %}
+        <optgroup label="Tất cả bí danh">{% for e in entries %}{{ option(e, p.key) }}{% endfor %}</optgroup>
+      </select></div>
+    <div class="wide"><button class="btn sm">Lưu</button></div>
+  </form>
+  {% elif not radar %}<p class="small muted">Chưa kết nối comm-radar{{ ' — đặt ở mục Kết nối phía trên' if is_admin }}.</p>{% endif %}
+  <details><summary>Bí danh riêng ở Health</summary>
+    <form method="post" class="fields" autocomplete="off">
+      <input type="hidden" name="action" value="own"><input type="hidden" name="mid" value="{{ p.m.id }}">
+      <div class="wide"><label for="o-{{ p.m.id }}">Dùng khi chưa liên kết và không trùng tên trong bảng comm-radar</label>
+        <input id="o-{{ p.m.id }}" name="alias" value="{{ p.row.own }}" maxlength="40" placeholder="vd Ông nội" autocomplete="off"></div>
+      <div class="wide"><button class="btn sm ghost">Lưu bí danh riêng</button></div>
+    </form>
+  </details>
+</div>
+{% else %}<p class="muted">Kho chưa có thành viên nào.</p>{% endfor %}
+{% endblock %}

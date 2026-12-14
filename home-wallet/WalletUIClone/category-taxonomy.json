@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "source": "TK gia đình.xlsx (khôi phục từ ghi chú 1.072 giao dịch đã nhập)",
+  "categories": [
+    {"name": "Bảo hiểm", "usage": 21, "children": [
+      {"name": "Bảo hiểm nhân thọ", "usage": 14},
+      {"name": "Bảo hiểm sức khỏe", "usage": 1},
+      {"name": "Bảo hiểm xe", "usage": 6}
+    ]},
+    {"name": "Cho vay", "usage": 6, "children": []},
+    {"name": "Con cái", "usage": 23, "children": [
+      {"name": "Học phí", "usage": 1},
+      {"name": "Sách vở", "usage": 6},
+      {"name": "Sữa", "usage": 10}
+    ]},
+    {"name": "Dịch vụ sinh hoạt", "usage": 59, "children": [
+      {"name": "Internet", "usage": 13},
+      {"name": "Nước", "usage": 9},
+      {"name": "Truyền hình", "usage": 1},
+      {"name": "Điện", "usage": 11},
+      {"name": "Điện thoại cố định", "usage": 5},
+      {"name": "Điện thoại di động", "usage": 17}
+    ]},
+    {"name": "Lễ nghĩa", "usage": 99, "children": [
+      {"name": "Big Family", "usage": 32},
+      {"name": "Biếu tặng", "usage": 37},
+      {"name": "Thăm hỏi", "usage": 6},
+      {"name": "Weddings", "usage": 2}
+    ]},
+    {"name": "Hưởng thụ", "usage": 21, "children": [
+      {"name": "Du lịch", "usage": 14},
+      {"name": "Phim ảnh ca nhạc", "usage": 5},
+      {"name": "Vui chơi giải trí", "usage": 1}
+    ]},
+    {"name": "Khác", "usage": 40, "children": []},
+    {"name": "Lương", "usage": 11, "children": []},
+    {"name": "Nhà cửa", "usage": 34, "children": [
+      {"name": "Mua sắm đồ đạc", "usage": 11},
+      {"name": "Thuê nhà", "usage": 12},
+      {"name": "Thờ cúng", "usage": 1}
+    ]},
+    {"name": "Phát triển bản thân", "usage": 34, "children": [
+      {"name": "Giao lưu, quan hệ", "usage": 22},
+      {"name": "Học hành", "usage": 4}
+    ]},
+    {"name": "Phụng dưỡng ba mẹ", "usage": 252, "children": []},
+    {"name": "Sức khỏe", "usage": 62, "children": [
+      {"name": "Khám chữa bệnh", "usage": 14},
+      {"name": "Thuốc men", "usage": 5},
+      {"name": "Thể thao", "usage": 39}
+    ]},
+    {"name": "Thu nợ", "usage": 4, "children": []},
+    {"name": "Thưởng", "usage": 1, "children": []},
+    {"name": "Trang phục", "usage": 46, "children": [
+      {"name": "Giầy dép", "usage": 5},
+      {"name": "Phụ kiện khác", "usage": 4},
+      {"name": "Quần áo", "usage": 33},
+      {"name": "Làm đẹp", "usage": 0}
+    ]},
+    {"name": "Trả nợ", "usage": 18, "children": []},
+    {"name": "Ăn tiệm", "usage": 295, "children": [
+      {"name": "Cafe", "usage": 40}
+    ]},
+    {"name": "Ăn ở nhà", "usage": 134, "children": [
+      {"name": "Đi chợ/siêu thị", "usage": 129}
+    ]},
+    {"name": "Đi lại", "usage": 72, "children": [
+      {"name": "Phí đường bộ", "usage": 0},
+      {"name": "Gửi xe", "usage": 11},
+      {"name": "Sửa chữa, bảo dưỡng xe", "usage": 1},
+      {"name": "Taxi/thuê xe", "usage": 16},
+      {"name": "Xăng xe", "usage": 32}
+    ]},
+    {"name": "Đi vay", "usage": 2, "children": []},
+    {"name": "Đồ công nghệ", "usage": 0, "children": []},
+    {"name": "Tình yêu", "usage": 0, "children": [
+      {"name": "Đám cưới", "usage": 26}
+    ]},
+    {"name": "Phát triển nhóm", "usage": 0, "children": []},
+    {"name": "Từ thiện", "usage": 0, "children": []},
+    {"name": "Mất tiền", "usage": 0, "children": []}
+  ],
+  "income": ["Lãi tiết kiệm", "Được cho/tặng", "Hoàn tiền phí", "Claim bảo hiểm"],
+  "aliases": {"Tư thiện": "Từ thiện", "Tình phí": "Tình yêu", "Pay it forward": "Từ thiện", "Blaim bảo hiểm": "Claim bảo hiểm"},
+  "_notes": {
+      "income": "Hạng mục thu hợp lệ ngoài các hạng mục cha (dùng khi kiểm hạng mục lúc ghi, xem categories.js).",
+      "aliases": "Tên cũ → tên đúng: giao dịch MỚI ghi bằng tên cũ được đổi sang tên đúng. Giao dịch cũ giữ nguyên tới khi phiên dọn dữ liệu đổi tên trong Firefly.",
+      "hieu-hi": "19/11/2026 (người dùng chốt): tiền đi đám người khác theo dịp — Lễ nghĩa › Weddings (cưới, hỏi), › Thăm hỏi (tang, viếng, phúng, giỗ nhà người khác, thăm ốm), › Biếu tặng (thôi nôi, đầy tháng, tân gia, mừng thọ, quà). Thờ cúng là việc của nhà mình: chuyển từ Lễ nghĩa sang Nhà cửa › Thờ cúng. Chi phí tổ chức dịp nhà mình theo đối tượng (thôi nôi của con → Con cái). Xe, thuê đồ đi đám giữ ở Đi lại / Trang phục. Đám cưới của chính hai vợ chồng (nhà hàng, nhẫn, quả cưới, nạp tài, chụp ảnh, thiệp…) → Tình yêu › Đám cưới; vest, trang điểm, xăng xe, khám tiền hôn nhân của đám cưới đó theo tính chất (Trang phục, Đi lại, Sức khỏe).",
+      "2026-11-19": "Thêm hạng mục cha Đồ công nghệ, Tình yêu, Phát triển nhóm, Từ thiện, Mất tiền (phương án Y, khớp dữ liệu Firefly); bỏ Ăn tối khỏi Ăn ở nhà; thêm Làm đẹp vào Trang phục."
+  }
+}

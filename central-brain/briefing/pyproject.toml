@@ -1,0 +1,29 @@
+[project]
+name = "brain-briefing"
+version = "0.1.0"
+description = "Bản tin sáng / tổng kết tuần: gọi danh sách tool MCP cố định, LLM cục bộ tóm tắt, gửi qua Brain Bot"
+requires-python = ">=3.12"
+dependencies = [
+  "mcp>=2.3,<3",
+  "httpx>=0.28",
+  "pyyaml>=6",
+  "uvicorn>=0.30",
+  "icalendar>=6",
+  "recurring-ical-events>=3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+brain-briefing = "brain_briefing.main:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["brain_briefing*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

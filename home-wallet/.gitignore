@@ -1,0 +1,13 @@
+# Bí mật và dữ liệu thật: không bao giờ đưa lên git
+.env
+.db.env
+firefly-iii/import/
+redo-plan/
+.claude/
+.git-backup*/
+profiles.json
+*.log
+node_modules/
+__pycache__/
+# Cấu hình mạng riêng của từng máy (tên máy, IP Tailscale): chép từ firefly-iii/docker-compose.override.example.yml
+firefly-iii/docker-compose.override.yml

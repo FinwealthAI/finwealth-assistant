@@ -1,0 +1,25 @@
+# comm-radar — danh sách chat/liên hệ được theo dõi. Chép thành config/radar.yaml (KHÔNG commit: có tên khách).
+# Nạp khi core khởi động (không đè chỉnh sửa trên web UI); ép đè: docker compose exec core comm-radar sync-config --overwrite
+# Chat CHƯA có ở đây vẫn được ghi nhận (web UI › Chat) nhưng KHÔNG trích việc cho tới khi bạn bật.
+
+me:
+  aliases: ["Nam", "em Nam", "anh Nam"]          # cách người khác gọi bạn — LLM dùng để biết việc có phải của bạn
+  note: "Nhân viên kinh doanh; khách gọi 'em', đồng nghiệp gọi 'Nam'"
+
+chats:
+  # platform: telegram | whatsapp | zalo; chat_id lấy trên web UI › Chat sau khi có tin đầu tiên
+  - {platform: zalo, chat_id: "1234567890123456789", name: "Nhóm khách hàng", domain_tag: work, urgent_alert: true}
+  - {platform: telegram, chat_id: "-1001234567890", name: "Phòng Kinh doanh", domain_tag: work}
+  - {platform: whatsapp, chat_id: "84901234567@s.whatsapp.net", name: "Chị Lan", domain_tag: work, debounce_seconds: 60}
+  - {platform: zalo, chat_id: "9876543210", name: "Vợ", domain_tag: personal, mcp: false}   # trích việc trên máy, KHÔNG ra MCP
+  - {platform: telegram, chat_id: "-1009999999999", name: "Tin tức chung", enabled: true, extract: false}   # chỉ lưu, không trích
+
+contacts:
+  - {platform: zalo, sender_id: "1111111111", name: "Anh Hùng", vip: true, role: "khách hàng lớn", person: "Hùng"}
+  - {platform: telegram, sender_id: "222222222", name: "Anh Hùng", vip: true, person: "Hùng"}       # cùng người, khác nền tảng
+  - {platform: telegram, sender_id: "333333333", name: "Sếp Dũng", role: "trưởng phòng"}
+
+# ---- Cách cũ: người cần theo dõi nhịp trả lời. Nay chọn trên web › Thêm › Nhắc tin chưa trả lời (người hoặc chat).
+# watched_contacts:
+#   - name: "Chị Lan"
+#     senders: ["whatsapp:84900000001@s.whatsapp.net"]

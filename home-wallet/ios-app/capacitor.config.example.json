@@ -1,0 +1,16 @@
+{
+  "appId": "com.example.homewallet",
+  "appName": "Home Wallet",
+  "webDir": "www",
+  "server": {
+    "url": "http://100.64.0.1:8081",
+    "allowNavigation": [
+      "100.64.0.1"
+    ],
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f0f2f5"
+  }
+}

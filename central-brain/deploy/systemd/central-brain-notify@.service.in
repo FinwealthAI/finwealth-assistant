@@ -1,0 +1,36 @@
+# Báo chủ qua Brain Bot khi một unit central-brain lỗi (OnFailure=). %i = tên unit lỗi.
+[Unit]
+Description=central-brain: báo lỗi %i
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@GROUP@
+ExecStart=@DIR@/deploy/notify-failure.sh %i
+TimeoutStartSec=1min
+# mốc đã báo từng unit (unit chạy 5 phút/lần lỗi liên tục không báo mỗi 5 phút)
+StateDirectory=central-brain-notify
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+UMask=0077

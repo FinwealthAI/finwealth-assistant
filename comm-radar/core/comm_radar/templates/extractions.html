@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Gán nhãn · comm-radar{% endblock %}
+{% block heading %}Lượt trích xuất{% endblock %}
+{% block sub %}<div class="sub">{{ rows|length }} lượt{{ ' chưa gán nhãn' if unlabeled }} · nhãn dùng cho bộ đánh giá</div>{% endblock %}
+{% block body %}
+<div class="chips">
+  <a class="chip{{ ' on' if unlabeled }}" href="/extractions?unlabeled=1">Chưa gán nhãn{% if counts.unlabeled %} <span class="n">{{ counts.unlabeled }}</span>{% endif %}</a>
+  <a class="chip{{ ' on' if not unlabeled }}" href="/extractions">Tất cả</a>
+</div>
+<div class="cards">
+{% for e in rows %}
+<article class="card{{ ' task u-critical' if e.error }}" data-card data-remove-on="{{ '*' if unlabeled else '' }}" data-badge="{{ 'unlabeled' if not e.label }}">
+  <div class="card-body">
+    <div class="task-head">
+      <b>#{{ e.id }}</b>
+      <span class="pill">{{ e.platform|platform }}</span>
+      {% if e.label %}<span class="pill {{ {'correct': 'ok', 'wrong': 'bad'}.get(e.label, 'warn') }}">{{ labels[e.label] }}</span>{% endif %}
+      <span class="small muted">{{ e.created_at|local }}</span>
+    </div>
+    <div class="task-title">{{ e.chat_name or e.chat_id }}</div>
+    <div class="meta"><span>{{ e.model }}</span><span>{{ e.duration_ms }} ms</span><span>{{ e.prompt_tokens }}+{{ e.completion_tokens }} token</span></div>
+    {% if e.error %}<p class="banner bad">{{ e.error }}</p>{% endif %}
+    <ul class="timeline">
+      {% for it in e['items'] %}<li><span class="pill accent">{{ it.action }}</span> <span class="k">{{ it.title }}</span>
+        <div class="small muted">tin cậy {{ it.confidence }} · {{ it.urgency }}{% if it.deadline %} · hạn {{ it.deadline }}{% endif %}</div></li>
+      {% else %}{% if not e.error %}<li class="muted">Không có việc nào.</li>{% endif %}{% endfor %}
+    </ul>
+  </div>
+  <details class="more"><summary>Prompt (tin gốc)</summary><div class="card-body"><pre>{{ e.prompt_text }}</pre></div></details>
+  <details class="more"><summary>Kết quả thô</summary><div class="card-body"><pre>{{ e.output_json }}</pre></div></details>
+  <form method="post" action="/extractions/{{ e.id }}/label" data-ajax class="card-body fields">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="unlabeled" value="{{ '1' if unlabeled else '' }}">
+    <div class="seg" role="radiogroup" aria-label="Nhãn">
+      {% for key, label in labels.items() %}
+      <label class="l-{{ key }}"><input type="radio" name="label" value="{{ key }}" {% if e.label == key or (not e.label and loop.first) %}checked{% endif %}><span>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+    <input name="note" value="{{ e.label_note }}" placeholder="Ghi chú (vd việc bị bỏ sót)" maxlength="500">
+    <button class="btn primary block">Gán nhãn</button>
+  </form>
+</article>
+{% endfor %}
+<div class="empty{{ ' hidden' if rows }}" data-empty><span class="big">✓</span>{{ 'Đã gán nhãn hết.' if unlabeled else 'Chưa có lượt nào.' }}</div>
+</div>
+{% endblock %}

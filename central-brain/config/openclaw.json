@@ -1,0 +1,337 @@
+// central-brain: OpenClaw cho MỘT người dùng, trò chuyện qua App OpenClaw (qua Tailscale Serve → 127.0.0.1).
+// MỘT agent (main): Gemini API (trả phí) qua plugin alias-guard (tên thật → bí danh; lỗi = không gửi), LM Studio cục bộ
+// dự phòng/tác vụ phụ, 5 MCP. alias-guard còn là chính sách tool: đọc tự do, ghi bộ nhớ không hỏi (báo cáo cuối ngày),
+// mọi HÀNH ĐỘNG hiện thẻ duyệt trên App (plugins/alias-guard/policy.mjs).
+// Định dạng JSON5. Mọi bí mật lấy từ biến môi trường ${VAR}: systemd nạp từ central-brain/.env.
+// KHÔNG ghi token thẳng vào file này. Kiểm trước khi chạy: make check (openclaw config validate + deploy/hardening_check.py).
+{
+  // ------------------------------------------------------------ gateway: chỉ 127.0.0.1, có token, không UI, không HTTP API
+  gateway: {
+    mode: "local",
+    bind: "loopback",
+    port: 18789,
+    trustedProxies: ["127.0.0.1"],
+    auth: { mode: "token", token: "${OPENCLAW_GATEWAY_TOKEN}", allowTailscale: false },
+    tailscale: { mode: "off" },
+    controlUi: {
+      enabled: true,
+      // Địa chỉ Tailscale của máy (tailscale serve → gateway), đặt BRAIN_CONTROL_UI_ORIGIN trong .env; comm-radar ở cổng :8710.
+      allowedOrigins: ["${BRAIN_CONTROL_UI_ORIGIN}"],
+      automaticallyFetchFavicons: false,
+      allowExternalEmbedUrls: false,
+      embedSandbox: "strict",
+      communityInvite: false,
+      dangerouslyDisableDeviceAuth: false,
+      dangerouslyAllowHostHeaderOriginFallback: false,
+    },
+    nodes: {
+      pairing: { autoApproveLocal: false },
+      pluginTools: { enabled: false },
+      allowSkills: false,
+      commands: {
+        // Chỉ mở thêm tạo lịch, lời nhắc và đọc tóm tắt sức khoẻ (4 chỉ số vận động/giấc ngủ) trên iPhone
+        allow: ["calendar.add", "reminders.add", "health.summary"],
+        // Chặn toàn bộ các lệnh nhạy cảm khác trên iPhone/node
+        deny: [
+          "camera.list",
+          "camera.snap",
+          "camera.clip",
+          "camera.ptz.control",
+          "screen.snapshot",
+          "screen.record",
+          "location.get",
+          "contacts.search",
+          "contacts.add",
+          "photos.latest",
+          "motion.activity",
+          "motion.pedometer",
+          "sms.send",
+          "sms.search",
+          "system.run",
+          "system.which",
+          "computer.act",
+        ],
+      },
+    },
+    http: { endpoints: { chatCompletions: { enabled: false }, responses: { enabled: false } } },
+  },
+
+  // ------------------------------------------------------------ không gọi về nhà: cập nhật, thống kê, danh mục model, mDNS
+  update: { checkOnStart: false, auto: { enabled: false } },
+  telemetry: { enabled: false },
+  discovery: { mdns: { mode: "off" } },
+
+  // ------------------------------------------------------------ model: Gemini API (trả phí) + LM Studio cục bộ dự phòng
+  // Mọi yêu cầu gửi model đi qua plugin alias-guard (before_model_request): tên thật → bí danh theo
+  // data/aliases/aliases.yaml (bản chép từ comm-radar qua API, aliases-sync); bảng lỗi → yêu cầu KHÔNG được gửi. Key Gemini phải thuộc project Google Cloud
+  // ĐÃ BẬT THANH TOÁN (điều khoản trả phí: không dùng dữ liệu để huấn luyện). Không dùng đăng nhập AI Ultra/khoá miễn phí.
+  models: {
+    catalogRefresh: { enabled: false },
+    providers: {
+      // Dùng duy nhất provider google-api (API key trả phí ${BRAIN_GEMINI_KEY}), không OAuth.
+      // gemini-4-hydrogen: hỏi đáp + bản tin; gemini-3.8-flash: nén hội thoại.
+      // Đi qua TRẠM CHE TÊN trên máy (masking-proxy, 127.0.0.1:8730) → generativelanguage.googleapis.com: mọi yêu cầu,
+      // kể cả tác vụ phụ không qua alias-guard, được che trước khi rời máy. Gateway không tự ra Google được (egress).
+      "google-api": {
+        baseUrl: "http://127.0.0.1:8730/gemini/v1beta",
+        api: "google-generative-ai",
+        apiKey: "${BRAIN_GEMINI_KEY}",
+        models: [
+          {
+            id: "gemini-4-hydrogen",
+            name: "Gemini 4 Hydrogen",
+            reasoning: true,
+            input: ["text", "image"],
+            contextWindow: 1048576,
+            maxTokens: 65536,
+          },
+          {
+            id: "gemini-3.8-flash",
+            name: "Gemini 3.8 Flash",
+            reasoning: true,
+            input: ["text", "image"],
+            contextWindow: 1048576,
+            maxTokens: 65536,
+          },
+        ],
+      },
+      // LM Studio cũng qua trạm (cho qua nguyên văn, chỉ khi IP thật là máy này/mạng nhà); địa chỉ thật của LM Studio
+      // đặt ở MASK_PROXY_LOCAL_UPSTREAMS trong .env (mặc định lmstudio=http://127.0.0.1:1234).
+      lmstudio: {
+        baseUrl: "http://127.0.0.1:8730/local/lmstudio/v1",
+        api: "openai-completions",
+        apiKey: "lmstudio-local",
+        timeoutSeconds: 300,
+        params: { preload: false },
+        models: [
+          {
+            id: "qwen/qwen4-35b-a3b",
+            name: "qwen/qwen4-35b-a3b",
+            reasoning: false,
+            input: ["text"],
+            contextWindow: 65536,
+            contextTokens: 65536,
+            maxTokens: 4096,
+          },
+          // IMAGE_MODE=local hoặc auto (.env): khai thêm model ĐỌC ĐƯỢC ẢNH đã tải trong LM Studio, ví dụ
+          // { id: "qwen/qwen3-vl-8b", name: "qwen/qwen3-vl-8b", reasoning: false, input: ["text", "image"],
+          //   contextWindow: 32768, maxTokens: 4096 }, rồi đặt IMAGE_LOCAL_MODEL=lmstudio/qwen/qwen3-vl-8b.
+        ],
+      },
+    },
+  },
+
+  acp: { enabled: false }, // không có phiên chạy lệnh trên PC (đã bỏ agy)
+
+  agents: {
+    ownership: "explicit", // một agent main; giữ "explicit" để bộ nhớ vẫn ở data/workspace/main/
+    defaults: {
+      systemAgent: { agentId: "main" },
+      workspace: "${CENTRAL_BRAIN_WORKSPACE}",
+      skipBootstrap: true, // file nhân cách do deploy/init-workspace.sh tạo, không để OpenClaw tự sinh
+      userTimezone: "Asia/Ho_Chi_Minh",
+      model: { primary: "google-api/gemini-4-hydrogen", fallbacks: ["lmstudio/qwen/qwen4-35b-a3b"] },
+      // Tác vụ phụ (tiêu đề, tường thuật tiến độ, tóm tắt hoạt động) KHÔNG đi qua hook before_model_request. Giữ cục bộ
+      // (riêng tư nhất). Trạm che tên vẫn che nếu đổi sang Gemini (hardening_check cho phép khi Gemini đi qua trạm).
+      utilityModel: { primary: "lmstudio/qwen/qwen4-35b-a3b", fallbacks: [] },
+      modelPolicy: { allow: ["google-api/gemini-4-hydrogen", "google-api/gemini-3.8-flash", "lmstudio/*"] },
+      thinkingDefault: "low",
+      promptCacheKeepWarm: false,
+      // nén hội thoại: model rẻ, ĐI QUA hook alias-guard (requestKind "compaction"); trước khi nén tự ghi bộ nhớ ngày
+      // (memory/YYYY-MM-DD.md, như OpenClaw gốc) — không hỏi, có trong báo cáo cuối ngày
+      compaction: { model: "google-api/gemini-3.8-flash", memoryFlush: { enabled: true } },
+      sandbox: { mode: "off" }, // không có exec/browser nên không cần sandbox docker
+    },
+    entries: {
+      main: {
+        name: "Trợ lý cá nhân",
+      },
+    },
+  },
+
+  bindings: [],
+
+  // Tìm memory bằng từ khoá (FTS), KHÔNG embeddings: mặc định là OpenAI (cloud)
+  memory: { search: { provider: "none" } },
+  plugins: {
+    // alias-guard (central-brain/plugins/alias-guard): thay tên hai chiều + chính sách tool. Gateway thấy thư mục này CHỈ ĐỌC.
+    load: { paths: ["${CENTRAL_BRAIN_DIR}/plugins/alias-guard"] },
+    entries: {
+      "memory-core": { config: { dreaming: { enabled: false } } },
+      "alias-guard": { enabled: true, hooks: { allowModelRequest: true, allowConversationAccess: true } },
+      acpx: { enabled: false },
+    },
+  },
+
+  session: { dmScope: "per-channel-peer" },
+
+  // ------------------------------------------------------------ Chỉ dùng App OpenClaw (tắt hoàn toàn Telegram)
+  channels: {},
+
+  // Lệnh chat: tắt /bash, /config, /mcp, /plugins, /debug và /restart|/update (systemd lo khởi động lại)
+  commands: {
+    bash: false,
+    config: false,
+    mcp: false,
+    plugins: false,
+    debug: false,
+    restart: false,
+  },
+
+  // ------------------------------------------------------------ tool: MCP + đọc/ghi bộ nhớ trong workspace + iPhone
+  // Profile "messaging" = tool MCP + nhóm phiên/nhắn tin; thêm memory và đọc/ghi file (chỉ trong workspace). Chặn mọi
+  // đường gửi ra ngoài, chạy lệnh, web, tác tử con. Tool MCP nào được thấy: toolFilter.include của từng server (danh
+  // sách trắng). Ghi/hành động: alias-guard (policy.mjs) chặn file quy tắc và hiện thẻ duyệt cho mọi hành động.
+  tools: {
+    profile: "messaging",
+    alsoAllow: ["memory_search", "memory_get", "read", "write", "edit", "nodes"],
+    deny: [
+      "group:runtime", // exec, process, code_execution
+      "group:web", // web_search, web_fetch, x_search
+      "group:ui", // browser, canvas, terminal, portal…
+      "group:automation", // cron/automations, gateway (tự cập nhật), plugins
+      "group:media", // sinh ảnh/nhạc/video, tts, pdf
+      "group:messaging", // message: gửi tới chat khác (trả lời chủ không cần tool này)
+      "apply_patch",
+      "sessions_spawn",
+      "sessions_send",
+      "sessions_create",
+      "subagents",
+      "conversations_send",
+      "conversations_turn",
+      "secrets",
+      "presence",
+      "personal_instructions",
+      "sessions", // chủ: đổi model/xoá/reset phiên — không cần qua chat
+      "session_project", // chuyển hội thoại vào project (checkout)
+      "intent", // trigger theo từ khoá (senderScope "anyone" = người lạ kích hoạt được); nhắc theo giờ dùng nodes reminders.add
+    ],
+    codeMode: false, // "auto" mặc định: chế độ này đưa exec cho model
+    toolSearch: false, // ít tool: model nhỏ gọi trực tiếp tốt hơn qua lớp tìm tool
+    swarm: false,
+    links: { enabled: false }, // không tự tải link trong tin nhắn
+    media: { image: { enabled: false }, audio: { enabled: false }, video: { enabled: false } },
+    fs: { workspaceOnly: true },
+    exec: { mode: "deny", applyPatch: { enabled: false } },
+    elevated: { enabled: false },
+    sessions: { visibility: "agent" },
+    agentToAgent: { enabled: false },
+  },
+
+  // Bề mặt không dùng: trình duyệt, webhook vào, ghi âm cuộc họp
+  browser: { enabled: false },
+  hooks: { enabled: false },
+  transcripts: { enabled: false },
+
+  // Bản tin sáng = cron của OpenClaw trên agent main (Gemini, qua alias-guard). Agent không tự tạo lịch được
+  // (group:automation bị chặn); cron không có người duyệt → mọi hành động trong cron bị chặn; tắt triggers ngoài.
+  cron: { enabled: true, triggers: { enabled: false }, skipMissedJobs: true },
+
+  // ------------------------------------------------------------ skill: không skill đóng gói sẵn, không ClawHub
+  skills: {
+    allowBundled: [],
+    load: { extraDirs: ["${CENTRAL_BRAIN_DIR}/skills"], watch: false },
+    install: { allowUploadedArchives: false },
+  },
+
+  // ------------------------------------------------------------ MCP: toolFilter.include = danh sách trắng tool agent thấy
+  mcp: {
+    servers: {
+      "comm-radar": {
+        url: "http://127.0.0.1:8710/mcp",
+        transport: "streamable-http",
+        headers: { Authorization: "Bearer ${COMM_RADAR_MCP_TOKEN}" },
+        requestTimeoutMs: 20000,
+        toolFilter: { include: ["list_tasks", "get_pending_requests", "search_recent_discussions", "get_radar_health",
+                               "list_handoff_tasks", "list_store_items"] },
+      },
+      "private-finance": {
+        url: "${WALLET_MCP_URL}",
+        transport: "streamable-http",
+        headers: { Authorization: "Bearer ${WALLET_MCP_TOKEN}" },
+        requestTimeoutMs: 30000,
+        toolFilter: {
+          include: [
+            "list_scopes",
+            "get_financial_overview",
+            "get_upcoming",
+            "get_credit_cards",
+            "get_budgets",
+            "get_debts",
+            "get_goals",
+            "search_transactions",
+          ],
+        },
+      },
+      health: {
+        url: "${HEALTH_MCP_URL}",
+        transport: "streamable-http",
+        headers: { Authorization: "Bearer ${HEALTH_MCP_TOKEN}" },
+        requestTimeoutMs: 20000,
+        toolFilter: {
+          include: [
+            "list_family_members",
+            "get_upcoming_health",
+            "get_health_overview",
+            "get_records",
+            "list_lab_tests",
+            "get_lab_trend",
+            // Mở chứng từ gốc của một mục (mã `evidence`); ảnh/PDF chỉ khi cần và khi Health cho phép
+            "get_evidence",
+            // Bảo hiểm & chi phí (chỉ đọc): hợp đồng nhân thọ/sức khoẻ kèm giá trị tài khoản theo sao kê, bồi thường, BHXH
+            "list_insurance",
+            "get_insurance_terms",
+            "list_claims",
+            "get_cost_summary",
+            "get_social_insurance",
+          ],
+        },
+      },
+      // Lịch + lời nhắc iPhone đẩy lên và Google Calendar (brain-briefing phone-serve) — đọc được khi iPhone khoá.
+      // Số sức khoẻ KHÔNG ra đây (code tự gửi vào App).
+      phone: {
+        url: "http://127.0.0.1:8720/mcp",
+        transport: "streamable-http",
+        headers: { Authorization: "Bearer ${PHONE_MCP_TOKEN}" },
+        requestTimeoutMs: 20000,
+        toolFilter: { include: ["get_agenda"] },
+      },
+      // Health GHI (home-health, cùng URL với "health", token MCP_AUTH_TOKEN): dinh dưỡng, nhập phiếu khám/xét nghiệm. Không ghi bảo hiểm.
+      // Server "health" ở trên vẫn dùng token chỉ đọc cho bản tin. Tool không khớp READ_MCP → thẻ duyệt mỗi lần gọi.
+      "health-write": {
+        url: "${HEALTH_MCP_URL}",
+        transport: "streamable-http",
+        headers: { Authorization: "Bearer ${HEALTH_WRITE_MCP_TOKEN}" },
+        // extract_document đọc tài liệu bằng AI nên lâu hơn tool đọc
+        requestTimeoutMs: 120000,
+        toolFilter: {
+          include: [
+            "set_nutrition",
+            // nhập phiếu: prepare_import / extract_document → commit_import (hoặc discard_import)
+            "prepare_import", "extract_document", "commit_import", "discard_import",
+          ],
+        },
+      },
+      // Ví cá nhân GHI (WalletUIClone, cùng URL với "private-finance", token tạo bằng mcp-admin.js --write --privacy off): đề xuất ghi sổ rồi xác nhận.
+      // Server "private-finance" ở trên vẫn dùng token chỉ đọc cho bản tin. propose_* và confirm_proposal đều hiện thẻ duyệt.
+      "private-finance-write": {
+        url: "${WALLET_MCP_URL}",
+        transport: "streamable-http",
+        headers: { Authorization: "Bearer ${WALLET_WRITE_MCP_TOKEN}" },
+        requestTimeoutMs: 30000,
+        toolFilter: {
+          include: [
+            "propose_transactions", "propose_update_transactions", "propose_delete_transactions",
+            "propose_card_config", "propose_card_statement",
+            // bảo hiểm chỉ ghi ở ví (giá trị, hồ sơ bồi thường); Health tự nhập lại qua MCP, không ghi bảo hiểm
+            "propose_insurance_value", "propose_insurance_claim",
+            "propose_goal_entry", "propose_goal_breakdown",
+            "confirm_proposal", "discard_proposal",
+          ],
+        },
+      },
+    },
+  },
+
+  logging: { level: "info" },
+}

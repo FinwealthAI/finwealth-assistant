@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_filter.html" import filter_box %}
+{% set g = me %}
+{% block title %}{{ g.title }} · comm-radar{% endblock %}
+{% block back %}<a class="back" href="/contacts" aria-label="Quay lại"><svg class="ico"><use href="#i-back"/></svg></a>{% endblock %}
+{% block heading %}{{ g.title }}{% endblock %}
+{% block sub %}<div class="sub">{{ g.platforms|map('platform')|join(' · ') }}{% if g.contacts|length > 1 %} · {{ g.contacts|length }} tài khoản{% endif %}</div>{% endblock %}
+
+{% block body %}
+{# 1. các tài khoản của người này #}
+<div class="section-title">Tài khoản</div>
+<div class="list">
+  {% for c in g.contacts %}
+  <div class="row"><span class="pill">{{ c.platform|platform }}</span>
+    <div class="grow">{{ c.display_name or c.sender_id }}{% if c.is_vip %} <span class="star">★</span>{% endif %}
+      <div class="small muted">{{ c.sender_id }}{% if c.last_seen_at %} · {{ c.last_seen_at|ago }}{% endif %}{% if c.role_note %} · {{ c.role_note }}{% endif %}</div></div>
+    {% if g.contacts|length > 1 %}
+    <form method="post" action="/people/split"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="contact_id" value="{{ c.id }}">
+      <button class="btn sm btn-dismiss">Tách</button></form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+{# 2. gộp với người khác #}
+<div class="section-title">Gộp với người khác</div>
+<article class="card">
+  <form method="post" action="/people/merge" id="merge">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ here }}">
+    <input type="hidden" name="name" value="{{ g.title }}">
+    {% for c in g.contacts %}<input type="hidden" name="ids" value="{{ c.id }}">{% endfor %}
+  </form>
+  <div class="card-body">
+    <p class="small muted">Cùng người này nhưng ở kênh khác (Zalo, WhatsApp, Telegram…)? Gõ tên để tìm, tick rồi bấm Gộp.
+    Gộp xong là một người, dùng chung một bí danh.</p>
+    {{ filter_box("merge-list", "Gõ tên người cần gộp", until_typed=True) }}
+    {% if maybe %}<p class="small"><b>Có thể trùng ({{ maybe }})</b></p>{% endif %}
+  </div>
+  <div class="list flat" id="merge-list">
+    {% for o in others %}
+    <label class="row" data-filter-item {% if o.maybe %}data-filter-keep{% endif %} data-filter-text="{{ o.title }} {% for c in o.contacts %}{{ c.display_name or '' }} {{ c.sender_id }} {{ c.platform|platform }} {% endfor %}{{ o.aliases|map(attribute='alias')|join(' ') }}">
+      <input type="checkbox" class="pick-sug" name="ids" value="{{ o.contacts|map(attribute='id')|join(',') }}" form="merge">
+      <span class="avatar sm{% if o.platforms|length == 1 %} p-{{ o.platforms[0] }}{% endif %}">{{ o.title[:1]|upper }}</span>
+      <span class="grow">{{ o.title }}<span class="small muted" style="display:block">{{ o.platforms|map('platform')|join(' · ') }}{% if o.contacts|length > 1 %} · {{ o.contacts|length }} tài khoản{% endif %}{% if o.aliases|length == 1 %} · {{ o.aliases[0].alias }}{% endif %}</span></span>
+    </label>
+    {% endfor %}
+  </div>
+  <div class="actions"><button class="btn primary" form="merge">Gộp vào {{ g.title }}</button></div>
+</article>
+
+{# 3. bí danh #}
+<div class="section-title">Bí danh</div>
+<article class="card">
+  <div class="card-body">
+    <p class="small muted">Bí danh là tên thay thế khi tin nhắn được gửi lên AI đám mây, để AI không thấy tên thật.
+    Các tên dưới đây của người này đều được thay bằng bí danh, ở mọi kênh và mọi dự án:</p>
+    <p class="small">{{ g.names|join(' · ') or '—' }}</p>
+    {% if g.aliases|length == 1 %}
+    <p>Đang che là <span class="pill accent">{{ g.aliases[0].alias }}</span></p>
+    {% elif g.aliases|length > 1 %}
+    <p class="small">Các tên trên đang thuộc {{ g.aliases|length }} bí danh khác nhau, nên mỗi kênh bị che một kiểu.
+    Chọn một để dùng chung:</p>
+    <form method="post" action="/contacts/{{ cid }}/alias" class="actions">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ here }}">
+      {% for a in g.aliases %}<button class="btn sm primary" name="entry_id" value="{{ a.id }}">Dùng {{ a.alias }}</button>{% endfor %}
+    </form>
+    {% else %}
+    <p class="small">Chưa có bí danh: tên thật đang được gửi nguyên văn lên AI.</p>
+    {% endif %}
+  </div>
+  <form method="post" action="/contacts/{{ cid }}/alias" class="card-body fields">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ here }}">
+    <label class="field"><span>{% if g.aliases %}Đổi sang bí danh khác{% else %}Bí danh cho người này{% endif %}
+      <span class="muted">· ví dụ KH-A, Sếp, Đối tác 1. Gõ trùng một bí danh đã có thì người này nhập vào bí danh đó.</span></span>
+      <input name="alias" maxlength="40" placeholder="Gõ bí danh, vd KH-A" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+    <div class="actions"><button class="btn sm primary">{% if g.aliases %}Đổi bí danh{% else %}Đặt bí danh{% endif %}</button></div>
+  </form>
+</article>
+
+{# 4. thông tin khác, gập lại #}
+<details class="more card">
+  <summary>Sửa tên, VIP, vai trò</summary>
+  {% if g.person_id %}
+  <form method="post" action="/people/{{ g.person_id }}/rename" class="card-body fields">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ here }}">
+    <label class="field"><span>Tên người này <span class="muted">· tên chung cho mọi tài khoản</span></span>
+      <input name="name" value="{{ g.name }}" maxlength="100" autocomplete="off" required></label>
+    <div class="actions"><button class="btn sm">Đổi tên</button></div>
+  </form>
+  {% endif %}
+  {% for c in g.contacts %}
+  <form method="post" action="/contacts/{{ c.id }}" class="card-body fields">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ here }}">
+    <div class="small muted">{{ c.platform|platform }} · {{ c.sender_id }}</div>
+    <label class="field"><span>Tên hiển thị</span><input name="display_name" value="{{ c.display_name }}" maxlength="100" autocomplete="off"></label>
+    <label class="switch-row"><span class="grow">VIP<span class="desc">Việc người này giao được báo khẩn</span></span>
+      <input class="switch" type="checkbox" name="is_vip" value="1" {% if c.is_vip %}checked{% endif %}></label>
+    <label class="field"><span>Vai trò <span class="muted">· vd khách hàng lớn, sếp</span></span><input name="role_note" value="{{ c.role_note }}" maxlength="300" autocomplete="off"></label>
+    <div class="actions"><button class="btn sm primary">Lưu</button></div>
+  </form>
+  {% endfor %}
+</details>
+{% endblock %}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Home Wallet</title>
+<style>
+  :root { --primary:#1a73e8; --bg:#f0f2f5; --text-h:#111827; --text-muted:#6b7280; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); background:var(--bg); color:var(--text-muted); font:400 15px/1.55 -apple-system, system-ui, sans-serif; text-align:center; }
+  main { max-width:340px; }
+  .mark { width:64px; height:64px; margin:0 auto 18px; border-radius:18px; background:linear-gradient(135deg,#1a73e8,#4f46e5); display:flex; align-items:center; justify-content:center; }
+  h1 { margin:0 0 8px; font-size:20px; color:var(--text-h); }
+  ul { margin:14px 0 22px; padding:0; list-style:none; text-align:left; }
+  li { margin:8px 0; padding-left:22px; position:relative; }
+  li::before { content:"•"; position:absolute; left:6px; color:var(--primary); }
+  button { width:100%; padding:13px; border:0; border-radius:12px; background:var(--primary); color:#fff; font:600 16px -apple-system, system-ui, sans-serif; }
+  button:active { opacity:.8; }
+  small { display:block; margin-top:16px; font-size:12px; word-break:break-all; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark"><svg width="30" height="30" viewBox="0 0 28 28" fill="none"><path d="M9 21V7H20M9 13H17" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <h1>Không kết nối được Home Wallet</h1>
+  <p>Giao diện chạy trên máy chủ ở nhà nên cần:</p>
+  <ul>
+    <li>Tailscale trên iPhone đang <b>bật</b> (đã đăng nhập tailnet).</li>
+    <li>Máy chủ (laptop) đang <b>bật</b> và container <b>wallet_ui</b> đang chạy.</li>
+  </ul>
+  <button type="button" id="retry">Thử lại</button>
+  <small id="where"></small>
+</main>
+<script>
+  // Địa chỉ máy chủ lấy từ capacitor.config.json lúc `npm run sync`, không sửa tay ở đây.
+  const SERVER_URL = '__SERVER_URL__';
+  document.getElementById('where').textContent = SERVER_URL;
+  document.getElementById('retry').addEventListener('click', () => location.replace(SERVER_URL));
+</script>
+</body>
+</html>

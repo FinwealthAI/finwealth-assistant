@@ -1,0 +1,289 @@
+{
+ "base_date": "2026-12-14",
+ "fake": true,
+ "server": "comm-radar",
+ "tools": {
+  "get_contact_activity": {
+   "params": {
+    "hours": 12
+   },
+   "responses": [
+    {
+     "result": {
+      "contacts": [
+       {
+        "chats": [
+         {
+          "chat": "Trần Thị B",
+          "chat_type": "direct",
+          "platform": "zalo",
+          "waiting": [
+           {
+            "text": "Em xem giúp chị lịch họp chiều nay nhé",
+            "time": "2026-12-14 09:05"
+           }
+          ]
+         }
+        ],
+        "my_first_today": null,
+        "name": "Trần Thị B"
+       }
+      ]
+     }
+    }
+   ],
+   "write": false
+  },
+  "get_pending_requests": {
+   "params": {
+    "limit": 10
+   },
+   "responses": [
+    {
+     "result": {
+      "requests": [
+       {
+        "id": "p-1",
+        "platform": "gmail",
+        "received": "2026-12-14 07:50",
+        "title": "KH-B nhờ gửi lại bản hợp đồng đã ký"
+       },
+       {
+        "id": "p-2",
+        "platform": "zalo",
+        "received": "2026-12-13 21:05",
+        "title": "Nhóm-01 hỏi lịch họp tuần sau"
+       }
+      ]
+     }
+    }
+   ],
+   "write": false
+  },
+  "get_radar_health": {
+   "params": {},
+   "responses": [
+    {
+     "result": {
+      "checked_at": "2026-12-14 07:00",
+      "ok": true,
+      "sources": {
+       "gmail": "ok",
+       "telegram": "trễ 2 giờ",
+       "whatsapp": "ok",
+       "zalo": "ok"
+      }
+     }
+    }
+   ],
+   "write": false
+  },
+  "list_handoff_tasks": {
+   "params": {
+    "limit": 20,
+    "state": "ready"
+   },
+   "responses": [
+    {
+     "result": {
+      "count": 1,
+      "tasks": [
+       {
+        "chat": "KH-A",
+        "confidence": 0.92,
+        "deadline": "2026-12-16 17:00",
+        "handoff": "ready",
+        "handoff_kind": "prep",
+        "id": 204,
+        "kind": "request",
+        "platform": "zalo",
+        "requester": "KH-A",
+        "status": "open",
+        "title": "Tổng hợp danh mục tháng 11 cho KH-A",
+        "urgency": "normal"
+       }
+      ]
+     }
+    }
+   ],
+   "write": false
+  },
+  "list_store_items": {
+   "params": {
+    "limit": 20,
+    "state": "ready"
+   },
+   "responses": [
+    {
+     "result": {
+      "count": 1,
+      "items": [
+       {
+        "chat": "Ngân hàng Ví Dụ",
+        "confidence": 0.9,
+        "facts": [
+         {
+          "name": "amount",
+          "value": "1.250.000 VND"
+         },
+         {
+          "name": "date",
+          "value": "2026-12-13"
+         }
+        ],
+        "id": 311,
+        "kind": "wallet.transaction",
+        "needs_document": false,
+        "platform": "gmail",
+        "quote": "",
+        "state": "ready",
+        "target": "wallet",
+        "time": "2026-12-13 09:15",
+        "title": "Thanh toán tiền điện tháng 11",
+        "tool": "propose_transactions"
+       }
+      ]
+     }
+    }
+   ],
+   "write": false
+  },
+  "list_tasks": {
+   "params": {
+    "due_within_hours": 0,
+    "limit": 20,
+    "status": "active"
+   },
+   "responses": [
+    {
+     "match": {
+      "status": "done"
+     },
+     "result": {
+      "status": "done",
+      "tasks": [
+       {
+        "done_at": "2026-12-12 16:00",
+        "id": 101,
+        "requester": "KH-A",
+        "status": "done",
+        "title": "Gửi biên bản họp quý"
+       },
+       {
+        "done_at": "2026-12-11 10:00",
+        "id": 102,
+        "kind": "self_commitment",
+        "status": "done",
+        "title": "Gia hạn hợp đồng bảo hiểm xe"
+       }
+      ]
+     }
+    },
+    {
+     "result": {
+      "status": "active",
+      "tasks": [
+       {
+        "chat": "KH-A",
+        "deadline": "2026-12-14 12:00",
+        "id": 201,
+        "kind": "request",
+        "platform": "zalo",
+        "requester": "KH-A",
+        "status": "open",
+        "title": "Gửi báo giá bảo hiểm sức khoẻ cho KH-A"
+       },
+       {
+        "chat": "Gia đình",
+        "deadline": "2026-12-14 18:00",
+        "id": 202,
+        "kind": "self_commitment",
+        "platform": "telegram",
+        "status": "open",
+        "title": "Nộp hồ sơ tái khám cho Bé An"
+       },
+       {
+        "chat": "Sếp-D",
+        "deadline": "2026-12-13 17:00",
+        "id": 203,
+        "kind": "request",
+        "platform": "gmail",
+        "requester": "Sếp-D",
+        "status": "open",
+        "title": "Đối chiếu sao kê thẻ tín dụng"
+       },
+       {
+        "chat": "Nhóm-01",
+        "deadline": "2026-12-19 09:00",
+        "id": 204,
+        "kind": "request",
+        "platform": "zalo",
+        "requester": "Nhóm-01",
+        "status": "open",
+        "title": "Chuẩn bị tài liệu họp tuần sau"
+       },
+       {
+        "chat": "KH-B",
+        "deadline": "2026-12-14 11:00",
+        "id": 205,
+        "kind": "request",
+        "platform": "zalo",
+        "requester": "KH-B",
+        "status": "likely_done",
+        "title": "Gọi lại cho KH-B"
+       }
+      ]
+     }
+    }
+   ],
+   "write": false
+  },
+  "search_recent_discussions": {
+   "params": {
+    "chat_name": "",
+    "days": 3,
+    "limit": 20,
+    "query": ""
+   },
+   "responses": [
+    {
+     "match": {
+      "query": "bồi thường"
+     },
+     "result": {
+      "messages": [
+       {
+        "chat": "Bảo hiểm Ví Dụ",
+        "platform": "gmail",
+        "sender": "KH-C",
+        "text": "Hồ sơ bồi thường số BT-0001 đã được duyệt chi trả 1.500.000 đồng.",
+        "time": "2026-12-13 16:05"
+       },
+       {
+        "chat": "Bảo hiểm Ví Dụ",
+        "platform": "gmail",
+        "sender": "TÔI",
+        "text": "Cho hỏi hồ sơ bồi thường BT-0001 đã được duyệt chưa?",
+        "time": "2026-12-13 09:00"
+       }
+      ]
+     }
+    },
+    {
+     "match": {
+      "query": "claim"
+     },
+     "result": {
+      "messages": []
+     }
+    },
+    {
+     "result": {
+      "messages": []
+     }
+    }
+   ],
+   "write": false
+  }
+ }
+}
